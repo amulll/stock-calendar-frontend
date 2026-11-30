@@ -15,6 +15,7 @@ import { getServerBackendUrl } from "../../../lib/backend";
 import { getDividendType, exDateLabel } from "../../../lib/dividendEvent";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
 import { buildStockMetadataTitle, getTaipeiDate } from "../../../lib/stockMetadata.mjs";
+import { buildStockMetaDescription, buildStockSummary, pickHeadlineEvent } from "../../../lib/stockSummary.mjs";
 
 // 設定 ISR 快取時間：股利資料一天最多變一次，1 小時重新驗證足夠，
 // 大幅降低後端負載並加快 SEO 頁面的 TTFB
@@ -24,10 +25,6 @@ export const revalidate = 3600;
 export const dynamic = "force-static";
 
 const STOCK_META_IMAGE = "https://ugoodly.com/ugoodly_1200x630.png";
-
-function buildStockMetaDescription({ stockName, stockCode }) {
-  return `查詢 ${stockName} (${stockCode}) 現金股利發放日、除權息日期與事件參考殖利率；股利試算採換算至目前股份基準的每股金額。`;
-}
 
 function buildStockFallbackDescription(stockCode) {
   return `查詢 ${stockCode} 的股利發放日、除權息日期、歷年配息與殖利率變化，搭配免費股利計算機快速試算存股回報。`;
@@ -101,6 +98,8 @@ export async function generateMetadata({ params }) {
   const metaDescription = buildStockMetaDescription({
     stockName: info.stock_name,
     stockCode: id,
+    history,
+    today: getTaipeiDate(),
   });
 
   return {
@@ -161,27 +160,17 @@ export default async function StockPage({ params }) {
   // 找出「最新一期」配息 (用於顯示 Header 的殖利率、股利與試算機)。
   // 領息站定位：headline 以「有配發現金股利」的場次為主；純除權(配股、無現金)不主導
   // headline，只有當該股從未配過現金時才退而顯示。純除權事件仍完整保留在下方歷史發放紀錄表。
-  const cashHistory = history.filter(item => Number(item.cash_dividend) > 0);
-  const dividendHistory = history.filter(item => Number(item.cash_dividend) > 0 || Number(item.stock_dividend) > 0);
-  const sourceList =
-    cashHistory.length > 0 ? cashHistory : dividendHistory.length > 0 ? dividendHistory : history;
-
-  const futureEvents = sourceList.filter(item => {
-      if (!item.ex_date) return false;
-      return item.ex_date > today;
+  // 規則在 lib/stockSummary.mjs，與 meta description 共用。
+  // 除權息日當天已來不及取得該次權利，只有尚未到期的事件 (hasUpcomingEvent) 才可用目前持股試算。
+  const { event: headlineEvent, isUpcoming: hasUpcomingEvent } = pickHeadlineEvent(history, today);
+  const latestEvent = headlineEvent || { cash_dividend: 0, ex_date: null, pay_date: null };
+  const headlineSummary = buildStockSummary({
+    stockName: info.stock_name,
+    stockCode: id,
+    event: headlineEvent,
+    isUpcoming: hasUpcomingEvent,
+    today,
   });
-
-  let latestEvent = null;
-  if (futureEvents.length > 0) {
-      latestEvent = [...futureEvents].sort((a, b) => new Date(a.ex_date) - new Date(b.ex_date))[0];
-  } else {
-      latestEvent = [...sourceList].sort((a, b) => new Date(b.ex_date) - new Date(a.ex_date))[0];
-  }
-
-  // 防呆
-  if (!latestEvent) latestEvent = { cash_dividend: 0, ex_date: null, pay_date: null };
-  // 除權息日當天已來不及取得該次權利，只有尚未到期的事件才可用目前持股試算。
-  const hasUpcomingEvent = futureEvents.length > 0;
 
   // 最近一筆「有配息組成資料」的場次 (僅 ETF 有；一般個股為 null)
   const latestComposition = [...history]
@@ -253,9 +242,12 @@ export default async function StockPage({ params }) {
                     {displayMarket}
                   </span>
                 </div>
-                <h1 className="text-2xl font-black tracking-tight text-slate-950 md:text-3xl">{info.stock_name}</h1>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  股利發放、殖利率、歷史配息與試算工具。
+                <h1 className="text-2xl font-black tracking-tight text-slate-950 md:text-3xl">
+                  {info.stock_name}{" "}
+                  <span className="text-lg font-bold text-slate-500 md:text-xl">({id}) 股利與除息日</span>
+                </h1>
+                <p className="mt-2 text-sm leading-6 text-slate-700">
+                  {headlineSummary || "股利發放、殖利率、歷史配息與試算工具。"}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
                   股價更新至 {info.last_trade_date || "—"}；股利資料維護至 {data.data_maintained_at?.slice(0, 10) || "—"}。
@@ -333,6 +325,12 @@ export default async function StockPage({ params }) {
                       <div className="mt-1 whitespace-nowrap text-base font-black text-slate-900">
                         {latestEvent.ex_date || "尚未公布"}
                       </div>
+                      {hasUpcomingEvent && latestEvent.last_buy_date && (
+                        <div className="mt-1 whitespace-nowrap text-xs font-semibold text-blue-700">
+                          最後買進日 {latestEvent.last_buy_date}
+                          {latestEvent.last_buy_date_status === "official_twse" ? "" : "（預估）"}
+                        </div>
+                      )}
                     </div>
                     <div className="h-px w-8 bg-slate-300 md:w-12" />
                     <div className="text-right">

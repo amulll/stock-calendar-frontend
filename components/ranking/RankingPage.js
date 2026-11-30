@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ListFilter } from "lucide-react";
 
+import BreadcrumbJsonLd from "../BreadcrumbJsonLd";
 import RankingLandingTracker from "./RankingLandingTracker";
 import { isYieldRankable } from "../../lib/screenerYield.mjs";
 
@@ -93,6 +94,7 @@ export default function RankingPage({ type, result }) {
 
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-5 md:px-8 md:py-7">
+      <BreadcrumbJsonLd items={[{ name: config.title, path: `/ranking/${type}` }]} />
       <RankingLandingTracker rankingType={type} />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { Calculator } from "lucide-react";
 import { getRecurringPeriodLabel } from "../lib/dividendPresentation.mjs";
+import { formatDividendAmount } from "../lib/stockSummary.mjs";
 
 export default function DividendCalculator({
   stockName,
@@ -248,14 +249,14 @@ export default function DividendCalculator({
           </div>
         </h3>
         <span className="whitespace-nowrap rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600 sm:ml-2">
-            試算每股股利: {cashDividend} 元
+            試算每股股利: {formatDividendAmount(cashDividend)} 元
         </span>
       </div>
       <div className="border-b border-slate-200 bg-blue-50 px-4 py-2 text-xs leading-5 text-blue-900">
         <p>
           {Number(shareBasisFactor) !== 1 ? (
             <>
-            原事件每股 {originalCashDividend} 元，因後續股份換發按 {shareBasisFactor} 倍換算為目前股份基準每股 {cashDividend} 元。
+            原事件每股 {formatDividendAmount(originalCashDividend)} 元，因後續股份換發按 {shareBasisFactor} 倍換算為目前股份基準每股 {formatDividendAmount(cashDividend)} 元。
             </>
           ) : isHistoricalEvent ? (
             <>以下以最近一期股利換算目前持股，僅供估算，不代表已取得或未來一定配發。</>
@@ -356,7 +357,7 @@ export default function DividendCalculator({
                     {calculatedYield}%
                 </div>
                 <div className="text-[10px] text-slate-400 mt-1">
-                    ( 配息 {cashDividend} ÷ 股價 {priceStr} )
+                    ( 配息 {formatDividendAmount(cashDividend)} ÷ 股價 {priceStr} )
                 </div>
             </div>
 

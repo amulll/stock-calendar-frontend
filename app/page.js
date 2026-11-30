@@ -77,15 +77,8 @@ export default async function Page({ searchParams }) {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "uGoodly 股利發放日曆",
-      "url": "https://ugoodly.com",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://ugoodly.com/?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
-      }
+      "url": "https://ugoodly.com"
+      // 不放 SearchAction：Google 已停用搜尋結果中的站內搜尋框，且本站沒有處理 ?q= 參數
     },
     {
       "@context": "https://schema.org",

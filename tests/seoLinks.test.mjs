@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  buildBreadcrumbJsonLd,
   classifyStockCode,
   exDateMonthHref,
   getHomeMonthLinks,
@@ -11,6 +12,23 @@ import {
 
 // 台北時間 2026-11-30
 const NOW = new Date("2026-11-30T04:00:00Z");
+
+test("breadcrumb JSON-LD starts at the homepage with absolute URLs and positions", () => {
+  const ld = buildBreadcrumbJsonLd([
+    { name: "除權息月曆", path: "/ex-dividend" },
+    { name: "2026年12月除權息", path: "/ex-dividend/2026-12" },
+  ]);
+  assert.equal(ld["@type"], "BreadcrumbList");
+  assert.deepEqual(
+    ld.itemListElement.map((item) => [item.position, item.name, item.item]),
+    [
+      [1, "首頁", "https://ugoodly.com"],
+      [2, "除權息月曆", "https://ugoodly.com/ex-dividend"],
+      [3, "2026年12月除權息", "https://ugoodly.com/ex-dividend/2026-12"],
+    ]
+  );
+  assert.equal(buildBreadcrumbJsonLd().itemListElement.length, 1);
+});
 
 test("links ex-dates inside the month window to their month page", () => {
   assert.equal(exDateMonthHref("2026-12-03", NOW), "/ex-dividend/2026-12");

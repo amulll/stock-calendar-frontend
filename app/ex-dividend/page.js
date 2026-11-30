@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd";
+
 import {
   MONTHS_BACK,
   MONTHS_FORWARD,
@@ -45,6 +47,7 @@ export default function ExDividendIndexPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-5 md:px-8 md:py-7">
+      <BreadcrumbJsonLd items={[{ name: "除權息月曆", path: "/ex-dividend" }]} />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4">
           <Link

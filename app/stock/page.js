@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { ArrowLeft } from "lucide-react";
 
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd";
 import { getServerBackendUrl } from "../../lib/backend";
 import { groupStocksForIndex } from "../../lib/seoLinks.mjs";
 
@@ -53,6 +54,7 @@ export default async function StockIndexPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-5 md:px-8 md:py-7">
+      <BreadcrumbJsonLd items={[{ name: "個股股利總覽", path: "/stock" }]} />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4">
           <Link

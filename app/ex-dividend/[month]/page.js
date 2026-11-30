@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, ListFilter } from "lucide-react";
 
+import BreadcrumbJsonLd from "../../../components/BreadcrumbJsonLd";
 import { getExMonthDividends } from "../../../lib/exDividendData";
 import {
   EVENT_TYPE_LABELS,
@@ -121,6 +122,12 @@ export default async function ExDividendMonthPage({ params }) {
 
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-5 md:px-8 md:py-7">
+      <BreadcrumbJsonLd
+        items={[
+          { name: "除權息月曆", path: "/ex-dividend" },
+          { name: `${label}除權息`, path: `/ex-dividend/${monthSlug(value)}` },
+        ]}
+      />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <Link

@@ -1,5 +1,28 @@
 # Technical Development Log
 
+## 2026-11-30 — Answer-first Stock Pages, Breadcrumbs, Display Fixes
+
+- Status: done (deploy after backend `last_buy_date` on `/api/stock/{id}`)
+- Priority: medium
+- Area: On-page SEO, Structured Data
+- Files:
+
+  - lib/stockSummary.mjs
+  - tests/stockSummary.test.mjs
+  - app/stock/[id]/page.js
+  - components/DividendCalculator.js
+  - lib/seoLinks.mjs
+  - tests/seoLinks.test.mjs
+  - components/BreadcrumbJsonLd.js
+  - app/ex-dividend/page.js
+  - app/ex-dividend/[month]/page.js
+  - app/stock/page.js
+  - components/ranking/RankingPage.js
+  - app/page.js
+- Why: Ranking competitor pages (news and dividend notices) lead with the amount, ex-date, pay date and last buy date; uGoodly stock pages used one templated description for all 1,938 pages, an H1 with only the stock name, and never showed the last buy date. Google's snippet guidance says identical or similar descriptions across a site are not helpful, while programmatic descriptions built from page data are fine. Month/index/ranking pages had no structured data; the homepage still declared a `SearchAction` that the site does not handle.
+- Impact: `lib/stockSummary.mjs` holds the headline-event rule (moved from the page, unchanged) plus a one-sentence summary such as 「台積電 (2330) 最新一期現金股利 7 元，除息日 2026/12/10（最後買進日 12/9），發放日 2027/1/7。」, used as the meta/OG description and as the first line under the H1. H1 is now 「{名稱} ({代號}) 股利與除息日」. The schedule card shows 最後買進日 for upcoming events (「預估」when the backend status is not `official_twse`). Calculator amounts use `formatDividendAmount` (7.000001 → 7). `/ex-dividend`, `/ex-dividend/YYYY-MM`, `/stock` and both ranking pages emit BreadcrumbList. Homepage WebSite JSON-LD drops `SearchAction`. Titles are unchanged.
+- Validation: `bun test tests/` (47 passed); `next build` + `next start` against the mock backend: description/summary/H1 text, 最後買進日 2026-12-09 in the schedule card, calculator 「7 元」, 股價更新至 2026-11-27 when the backend provides `last_trade_date`, breadcrumb trails on all five pages, no `SearchAction`.
+
 ## 2026-11-30 — Restore Sitemap lastmod from content_updated_at
 
 - Status: done (deploy after backend migration `20261130_0008`)
