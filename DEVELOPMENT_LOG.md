@@ -1,5 +1,31 @@
 # Technical Development Log
 
+## 2026-11-30 — Crawlable Discovery Links, Stock Index, Sitemap lastmod
+
+- Status: done (pending frontend deploy)
+- Priority: high
+- Area: SEO Discovery, Internal Linking, Sitemap
+- Files:
+
+  - components/HomeDiscoveryLinks.js
+  - components/CalendarClient.js
+  - app/page.js
+  - app/stock/page.js
+  - lib/seoLinks.mjs
+  - tests/seoLinks.test.mjs
+  - components/stock/StockHistoryTable.js
+  - middleware.js
+  - app/sitemap.js
+  - components/Footer.js
+  - scripts/check-production-seo.mjs
+  - app/stock/[id]/page.js
+  - ROADMAP.md
+- Why: GSC (2026-11-30 export) shows 1,354 indexed vs 588 "Discovered – currently not indexed" with no crawl ever recorded, including all 27 month pages, `/ex-dividend`, both rankings, `/screener`, `/stock/0050` and `/stock/0056`. Crawl stats: ~24 requests/day, 99.3% refresh vs 0.7% discovery. The homepage still exposed zero `/stock/` hrefs in SSR HTML. Backend `last_modified` (max of `dividends.updated_at` / `stock_info.updated_at`) is bumped by daily price sync and fill checks, so 1,866 of 1,938 stock URLs and even 2024 month pages carried yesterday's lastmod.
+- Impact: Homepage SSR now renders `HomeDiscoveryLinks` (passed as `children` into the client calendar): previous/current/next two month pages, rankings, screener, `/stock`, and up to 48 stocks from the already-fetched month dividends (upcoming pay dates first). New `/stock` lists the same backend eligibility inventory as the sitemap, grouped by code format (stock by thousand range, ETF, bond ETF, other); `noindex` if the inventory is unavailable; `force-dynamic` so a build without backend access cannot cache a noindex page. Stock history ex-dates link to `/ex-dividend/YYYY-MM` inside the month window (user-visible change: previously opened the homepage calendar on that date); pay-date and out-of-window `/?date=` links get `rel="nofollow"`. `middleware.js` 308-redirects lowercase stock codes to uppercase; the redirect host is whitelisted (`ugoodly.com`/`www`/localhost), anything else falls back to `https://ugoodly.com`. Sitemap drops `lastmod` for stock and month URLs and adds `/stock`. Production smoke now checks homepage/stock-index links, history month links, and the lowercase 308 instead of lastmod counts. `/stock/[id]` now sets `dynamic = "force-static"`: without `generateStaticParams`, Next 14.1 rendered it dynamically on every request (`no-store`, ~0.9 s TTFB in production) so `revalidate = 3600` never applied; a `dynamic = "error"` build confirmed the page uses no dynamic APIs. Because stock pages are now cached, the middleware returns a real 404 for codes not matching `^[0-9][0-9A-Z]{3,7}$` (all 1,938 live sitemap codes match) so scanner URLs neither hit the backend nor add ISR entries; a well-formed but unknown code still renders 200 + `noindex` (streamed under `app/loading.js`) and that page is cached for up to an hour.
+- Validation: `bun test tests/` (40 passed); `next build` passed; `next start` against a local mock backend confirmed homepage month/stock/`/stock` links, `/stock` 200 + `index, follow` + self canonical, history month links and nofollow, sitemap with `/stock` and no `<lastmod>`, lowercase → 308 (absolute `https://ugoodly.com/...` with Caddy-style headers; spoofed `Host`/`X-Forwarded-Host` fall back to `https://ugoodly.com`), `/stock/0056` 200. With a 1,933-stock mock, `/stock` is 495 KB raw (1.33 MB before moving link classes onto the `<ul>`). `/stock/[id]` builds as ○, first request `x-nextjs-cache: MISS` then `HIT` (`s-maxage=3600, stale-while-revalidate`, ~6 ms); with the backend down an uncached stock returns 500 and is not cached, cached stocks keep serving, and recovery re-renders `index, follow`.
+- Decisions: Redirect lives in middleware because `permanentRedirect()` inside the page streams as 200 + meta refresh under `app/loading.js` (same reason `/ranking/fill-rate` returns 200). Matcher is `/stock/:path*` because `/stock/:id` compiled to a regex that only matched `/stock` in Next 14.1. Relative `Location` is rejected by the Next 14 middleware adapter (500).
+- Next: After deploy, request indexing in GSC for `/stock`, current/next month pages, rankings. Backend: add a dividend-data-changed timestamp (needs migration) before restoring lastmod. `www.ugoodly.com` → apex 301 is prepared in the infra repo `caddy/Caddyfile` (separate deploy). Stock pages now serve cached HTML for up to an hour after a data change (plus stale-while-revalidate).
+
 ## 2026-11-25 — Monthly Ex-Dividend Browse Pages
 
 - Status: done (pending backend deploy)

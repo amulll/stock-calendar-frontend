@@ -57,7 +57,7 @@ function CalendarViewPlaceholder() {
   );
 }
 
-export default function CalendarClient({ initialDividends, initialAllStocks }) {
+export default function CalendarClient({ initialDividends, initialAllStocks, children }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -614,6 +614,8 @@ export default function CalendarClient({ initialDividends, initialAllStocks }) {
 
       <div className="mt-14">
         <SeoContent />
+        {/* 伺服器端輸出的探索連結（HomeDiscoveryLinks），由 app/page.js 傳入 */}
+        {children}
       </div>
     </main>
   );

@@ -1,16 +1,14 @@
 import { getServerBackendUrl } from "../lib/backend";
 import { getExMonthDividends } from "../lib/exDividendData";
-import { getMonthWindow, monthSlug, summarizeMonth } from "../lib/exDividendMonths.mjs";
+import { getMonthWindow, monthSlug } from "../lib/exDividendMonths.mjs";
 
 const MONTH_FETCH_BATCH = 7;
 
 const BASE_URL = "https://ugoodly.com";
 
-function asLastModified(value) {
-  if (!value) return undefined;
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
-}
+// 不輸出 lastmod：後端 last_modified 與 dividends.updated_at 會被每日股價同步與填息檢查推進，
+// 與股利資料是否變動無關（過去月份也每天更新），不可驗證的 lastmod 會讓 Google 忽略整份 sitemap 的時間訊號。
+// 待後端提供「股利資料實際變動時間」欄位後再恢復。
 
 // 只列出確定有資料的除權息月份頁；抓取失敗或空月份（頁面為 noindex）不列入。
 // 與月份頁共用同一個後端位址與 fetch 快取；分批請求以避開後端每分鐘限流。
@@ -29,7 +27,6 @@ async function getExDividendMonthRoutes() {
     return [
       {
         url: `${BASE_URL}/ex-dividend/${monthSlug(value)}`,
-        lastModified: asLastModified(summarizeMonth(result.rows).lastUpdated),
         changeFrequency: "weekly",
         priority: 0.7,
       },
@@ -46,6 +43,7 @@ export default async function sitemap() {
     { url: `${BASE_URL}/ranking/consecutive-dividend`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/ranking/high-yield`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/ex-dividend`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/stock`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/knowledge`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/knowledge/stock-split-dividend-yield`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/methodology`, changeFrequency: "monthly", priority: 0.7 },
@@ -69,7 +67,6 @@ export default async function sitemap() {
     const stocks = await response.json();
     const stockRoutes = stocks.map((stock) => ({
       url: `${BASE_URL}/stock/${stock.stock_code}`,
-      lastModified: asLastModified(stock.last_modified),
       changeFrequency: "weekly",
       priority: 0.8,
     }));

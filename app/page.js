@@ -1,4 +1,5 @@
 import CalendarClient from "../components/CalendarClient";
+import HomeDiscoveryLinks from "../components/HomeDiscoveryLinks";
 import { getServerBackendUrl } from "../lib/backend";
 import Loading from "../components/Loading"; // 1. 引入
 import { format } from "date-fns";
@@ -124,10 +125,12 @@ export default async function Page({ searchParams }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <CalendarClient 
-        initialDividends={data.initialDividends} 
-        initialAllStocks={data.initialAllStocks} 
-      />
+      <CalendarClient
+        initialDividends={data.initialDividends}
+        initialAllStocks={data.initialAllStocks}
+      >
+        <HomeDiscoveryLinks dividends={data.initialDividends} />
+      </CalendarClient>
     </Suspense>
   );
 }

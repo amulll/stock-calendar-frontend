@@ -183,6 +183,7 @@ Dividend events -> stock research -> yield/fill research -> screener
 
 - The current-year exception avoids hiding a newly announced, time-sensitive payout merely because its history is short.
 - Sitemap generation fails closed to static routes if the eligibility inventory cannot be read; it never falls back to advertising every stock row.
+- 2026-11-30: stock and month `lastmod` removed again. Backend `last_modified` is bumped by daily price sync and fill checks, so it is not a verified modification time. Restore only after the backend exposes a dividend-data-changed timestamp.
 - Production audit command: `python scripts/audit_seo_eligibility.py` with the production `DATABASE_URL` configured.
 
 ## Post-launch Correctness & Content — v2 (2026-09-17)

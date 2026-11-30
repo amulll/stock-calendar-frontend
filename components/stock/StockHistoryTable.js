@@ -1,5 +1,6 @@
 import { Calendar } from "lucide-react";
 import { getFillPresentation } from "../../lib/fillStatus.mjs";
+import { exDateMonthHref } from "../../lib/seoLinks.mjs";
 
 // 強制顯示 3 位小數
 function formatDividend(val) {
@@ -23,6 +24,7 @@ function getTaipeiToday() {
 // 單次殖利率不可直接相加為年度殖利率，因此逐事件顯示。
 export default function StockHistoryTable({ history }) {
   const today = getTaipeiToday();
+  const now = new Date();
 
   return (
     <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
@@ -78,6 +80,7 @@ export default function StockHistoryTable({ history }) {
                   return `${y}/${m}/${d}`;
                 };
                 const fillState = getFillPresentation(item, today);
+                const exMonthHref = exDateMonthHref(item.ex_date, now);
 
                 return (
                   <tr key={item.id} className="transition hover:bg-slate-50">
@@ -105,8 +108,10 @@ export default function StockHistoryTable({ history }) {
                     </td>
                     <td className="px-2 py-2 font-medium text-slate-700 whitespace-nowrap">
                       {item.pay_date ? (
+                        // /?date= 被 robots.txt 封鎖，標 nofollow 避免搜尋引擎浪費檢索
                         <a
                           href={`/?date=${item.pay_date}&openModal=true`}
+                          rel="nofollow"
                           className="text-blue-600 hover:underline hover:text-blue-800 decoration-blue-400 underline-offset-2"
                         >
                           {formatSmartDate(item.pay_date)}
@@ -117,8 +122,10 @@ export default function StockHistoryTable({ history }) {
                     </td>
                     <td className="px-2 py-2 text-slate-500 whitespace-nowrap">
                       {item.ex_date ? (
+                        // 月份頁範圍內連到該月除權息一覽；範圍外保留日曆連結並標 nofollow
                         <a
-                          href={`/?date=${item.ex_date}`}
+                          href={exMonthHref || `/?date=${item.ex_date}`}
+                          rel={exMonthHref ? undefined : "nofollow"}
                           className="hover:text-blue-600 hover:underline decoration-slate-300 underline-offset-2"
                         >
                           {formatSmartDate(item.ex_date)}

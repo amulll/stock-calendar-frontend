@@ -19,6 +19,9 @@ import { buildStockMetadataTitle, getTaipeiDate } from "../../../lib/stockMetada
 // 設定 ISR 快取時間：股利資料一天最多變一次，1 小時重新驗證足夠，
 // 大幅降低後端負載並加快 SEO 頁面的 TTFB
 export const revalidate = 3600;
+// 沒有 generateStaticParams 的動態路由，Next 14.1 預設當成動態頁渲染（每次請求都回 no-store），revalidate 不會生效。
+// 本頁沒有用到 headers()/cookies()/searchParams（以 dynamic = "error" 建置驗證過），明確指定為靜態以啟用 ISR。
+export const dynamic = "force-static";
 
 const STOCK_META_IMAGE = "https://ugoodly.com/ugoodly_1200x630.png";
 
