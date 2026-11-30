@@ -36,7 +36,7 @@ assert.doesNotMatch(robotsContent(deepPage), /noindex/i, "5904 unexpectedly has 
 assert.match(robotsContent(thinPage), /noindex/i, "8084 is not marked noindex");
 
 const stockUrls = sitemap.match(/<loc>https:\/\/ugoodly\.com\/stock\/[^<]+<\/loc>/g) || [];
-// 後端 last_modified 會被每日股價／填息寫入推進，sitemap 暫不輸出 lastmod（見 app/sitemap.js）
+// lastmod 只在後端有 content_updated_at 時輸出（見 app/sitemap.js），既有資料多半沒有，因此不檢查數量
 assert.ok(stockUrls.length >= 1_000, `sitemap only contains ${stockUrls.length} stock URLs`);
 assert.match(sitemap, /<loc>https:\/\/ugoodly\.com\/stock\/5904<\/loc>/, "5904 is missing from sitemap");
 assert.doesNotMatch(sitemap, /<loc>https:\/\/ugoodly\.com\/stock\/8084<\/loc>/, "8084 should not be in sitemap");

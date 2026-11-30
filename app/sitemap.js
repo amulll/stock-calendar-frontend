@@ -1,14 +1,19 @@
 import { getServerBackendUrl } from "../lib/backend";
 import { getExMonthDividends } from "../lib/exDividendData";
-import { getMonthWindow, monthSlug } from "../lib/exDividendMonths.mjs";
+import { getMonthWindow, latestContentUpdate, monthSlug } from "../lib/exDividendMonths.mjs";
 
 const MONTH_FETCH_BATCH = 7;
 
 const BASE_URL = "https://ugoodly.com";
 
-// 不輸出 lastmod：後端 last_modified 與 dividends.updated_at 會被每日股價同步與填息檢查推進，
-// 與股利資料是否變動無關（過去月份也每天更新），不可驗證的 lastmod 會讓 Google 忽略整份 sitemap 的時間訊號。
-// 待後端提供「股利資料實際變動時間」欄位後再恢復。
+// lastmod 只用後端 dividends.content_updated_at（股利內容實際變動時間）。
+// 不用 updated_at：它會被每日股價同步與填息檢查推進，過去月份也每天更新，Google 會因此忽略整份 sitemap 的時間訊號。
+// 欄位上線前的舊資料為 null，此時不輸出 lastmod，而不是填假日期。
+function asLastModified(value) {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
+}
 
 // 只列出確定有資料的除權息月份頁；抓取失敗或空月份（頁面為 noindex）不列入。
 // 與月份頁共用同一個後端位址與 fetch 快取；分批請求以避開後端每分鐘限流。
@@ -27,6 +32,7 @@ async function getExDividendMonthRoutes() {
     return [
       {
         url: `${BASE_URL}/ex-dividend/${monthSlug(value)}`,
+        lastModified: asLastModified(latestContentUpdate(result.rows)),
         changeFrequency: "weekly",
         priority: 0.7,
       },
@@ -67,6 +73,8 @@ export default async function sitemap() {
     const stocks = await response.json();
     const stockRoutes = stocks.map((stock) => ({
       url: `${BASE_URL}/stock/${stock.stock_code}`,
+      // 後端 last_modified 自 2026-11-30 起改為 content_updated_at 的最大值，可能為 null
+      lastModified: asLastModified(stock.last_modified),
       changeFrequency: "weekly",
       priority: 0.8,
     }));

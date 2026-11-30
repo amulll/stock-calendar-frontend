@@ -1,5 +1,20 @@
 # Technical Development Log
 
+## 2026-11-30 — Restore Sitemap lastmod from content_updated_at
+
+- Status: done (deploy after backend migration `20261130_0008`)
+- Priority: medium
+- Area: Sitemap
+- Files:
+
+  - app/sitemap.js
+  - lib/exDividendMonths.mjs
+  - tests/exDividendMonths.test.mjs
+  - ROADMAP.md
+- Why: The earlier entry today removed lastmod because backend timestamps were bumped by daily price/fill writes. The backend now records `dividends.content_updated_at` only on real dividend-content changes.
+- Impact: Stock URLs use `last_modified` from `/api/stocks/seo-index` (now max `content_updated_at`); month URLs use `latestContentUpdate(rows)` (max `content_updated_at`, ignoring `updated_at`). Both are omitted when null, which is every existing row until it changes. The month page "資料維護日" label still uses `updated_at` and is unchanged.
+- Validation: `bun test tests/` (41 passed); `next build` + `next start` against the mock backend: stock URLs carry lastmod from `last_modified`, month URLs without `content_updated_at` carry none.
+
 ## 2026-11-30 — Crawlable Discovery Links, Stock Index, Sitemap lastmod
 
 - Status: done (pending frontend deploy)

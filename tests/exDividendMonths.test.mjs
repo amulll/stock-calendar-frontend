@@ -9,10 +9,23 @@ import {
   getMonthWindow,
   groupByExDate,
   isMonthInWindow,
+  latestContentUpdate,
   monthSlug,
   parseMonthSlug,
   summarizeMonth,
 } from "../lib/exDividendMonths.mjs";
+
+test("month lastmod uses content_updated_at only and ignores price-driven updated_at", () => {
+  const rows = [
+    { content_updated_at: "2026-11-02T01:00:00+00:00", updated_at: "2026-11-29T22:00:00+00:00" },
+    { content_updated_at: "2026-11-10T09:30:00+08:00", updated_at: "2026-11-29T22:00:00+00:00" },
+    { content_updated_at: null, updated_at: "2026-11-29T22:00:00+00:00" },
+  ];
+  assert.equal(latestContentUpdate(rows), "2026-11-10T09:30:00+08:00");
+  assert.equal(latestContentUpdate([{ updated_at: "2026-11-29T22:00:00Z" }]), null);
+  assert.equal(latestContentUpdate([{ content_updated_at: "not-a-date" }]), null);
+  assert.equal(latestContentUpdate(undefined), null);
+});
 
 // 2026-11-30 16:30 UTC = 2026-12-01 00:30 台北時間
 const NEAR_MIDNIGHT = new Date("2026-11-30T16:30:00Z");
