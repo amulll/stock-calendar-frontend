@@ -4,6 +4,7 @@ import { getTaipeiDate } from "../lib/stockMetadata.mjs";
 import { getHomeMonthLinks, pickHomeStockLinks } from "../lib/seoLinks.mjs";
 
 const toolLinks = [
+  { href: "/ex-dividend/upcoming", label: "近期除權息與最後買進日" },
   { href: "/stock", label: "個股股利總覽" },
   { href: "/ranking/high-yield", label: "高殖利率排行" },
   { href: "/ranking/consecutive-dividend", label: "連續配息排行" },

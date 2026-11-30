@@ -8,7 +8,7 @@ import { groupStocksForIndex } from "../../lib/seoLinks.mjs";
 
 // 個股總覽：以一般 <a href> 列出 sitemap 同一份可索引個股，讓搜尋引擎能從站內連結走到每一檔。
 // 不在 build 時預先產生：build 環境若連不到後端，會把 noindex 的錯誤頁當成有效頁快取。
-// 每次請求渲染，後端清單靠下方 fetch 的資料快取（86400 秒）避免重複打後端。
+// force-dynamic 會讓下方 fetch 也變成 no-store（每個請求都打後端），後端 seo-index 有 Redis 快取（24 小時），成本可接受。
 export const dynamic = "force-dynamic";
 
 const PAGE_URL = "https://ugoodly.com/stock";

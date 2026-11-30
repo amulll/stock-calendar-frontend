@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import ScreenerClient from "../../components/screener/ScreenerClient";
 import { getScreenerData } from "../../lib/screenerData";
+import { packScreenerRows } from "../../lib/screenerPayload.mjs";
 
 export const revalidate = 3600;
 
@@ -56,7 +57,7 @@ export default async function ScreenerPage() {
         </div>
 
         {screenerResult.ok ? (
-          <ScreenerClient initialRows={screenerResult.rows} />
+          <ScreenerClient packedRows={packScreenerRows(screenerResult.rows)} />
         ) : (
           <section
             className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-10 text-center"

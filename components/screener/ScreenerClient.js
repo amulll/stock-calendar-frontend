@@ -9,6 +9,7 @@ import {
   yieldQualityRank,
 } from "../../lib/screenerYield.mjs";
 import { getFillRatePresentation } from "../../lib/dividendPresentation.mjs";
+import { unpackScreenerRows } from "../../lib/screenerPayload.mjs";
 
 // 空白條件當作起點；preset 只是把這些欄位一次填好，使用者可再自行微調
 const EMPTY = {
@@ -64,7 +65,9 @@ function formatDate(value) {
   return value.slice(0, 10).replaceAll("-", "/");
 }
 
-export default function ScreenerClient({ initialRows }) {
+// packedRows 由 app/screener/page.js 以 packScreenerRows 壓縮（只含 client 用到的欄位），這裡還原成原本的列物件
+export default function ScreenerClient({ packedRows }) {
+  const initialRows = useMemo(() => unpackScreenerRows(packedRows), [packedRows]);
   const [filters, setFilters] = useState(EMPTY);
   const [activePreset, setActivePreset] = useState(null);
   const [query, setQuery] = useState("");
@@ -152,15 +155,9 @@ export default function ScreenerClient({ initialRows }) {
   }, [initialRows, filters, query, sortKey, sortDesc]);
 
   const visible = rows.slice(0, limit);
-  const priceUpdatedAt = (initialRows || []).reduce(
-    (latest, row) => (row.price_updated_at > latest ? row.price_updated_at : latest),
-    ""
-  );
-  const dividendMaintainedAt = (initialRows || []).reduce(
-    (latest, row) =>
-      row.data_maintained_at > latest ? row.data_maintained_at : latest,
-    ""
-  );
+  // 兩個「更新至」日期已在伺服器端算好（packScreenerRows），不再逐筆傳送
+  const priceUpdatedAt = packedRows?.priceUpdatedAt || "";
+  const dividendMaintainedAt = packedRows?.dividendMaintainedAt || "";
 
   const handleSort = (key) => {
     if (sortKey === key) setSortDesc((v) => !v);

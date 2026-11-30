@@ -30,6 +30,9 @@ export default function Footer() {
             <Link href="/ex-dividend" className="hover:text-blue-600 transition">
               除權息月曆
             </Link>
+            <Link href="/ex-dividend/upcoming" className="hover:text-blue-600 transition">
+              近期除權息
+            </Link>
             <Link href="/stock" className="hover:text-blue-600 transition">
               個股總覽
             </Link>

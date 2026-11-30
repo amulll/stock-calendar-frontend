@@ -49,6 +49,7 @@ export default async function sitemap() {
     { url: `${BASE_URL}/ranking/consecutive-dividend`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/ranking/high-yield`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/ex-dividend`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/ex-dividend/upcoming`, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/stock`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/knowledge`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/knowledge/stock-split-dividend-yield`, changeFrequency: "monthly", priority: 0.7 },

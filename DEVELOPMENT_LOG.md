@@ -1,5 +1,27 @@
 # Technical Development Log
 
+## 2026-11-30 — Upcoming Ex-Dividend Page; Slimmer Screener Payload
+
+- Status: done (frontend only; no backend change)
+- Priority: medium
+- Area: SEO Landing Pages, Performance
+- Files:
+
+  - app/ex-dividend/upcoming/page.js
+  - lib/upcomingDividends.mjs
+  - tests/upcomingDividends.test.mjs
+  - app/sitemap.js
+  - components/HomeDiscoveryLinks.js
+  - app/ex-dividend/page.js
+  - components/Footer.js
+  - lib/screenerPayload.mjs
+  - tests/screenerPayload.test.mjs
+  - app/screener/page.js
+  - components/screener/ScreenerClient.js
+- Why: GSC queries already include 「今日除息股票」「最近 除息 股票」「除息日查詢」 with no page targeting them. `/screener` HTML was 1.37 MB, 1.3 MB of it RSC flight data: all ~1,900 backend rows passed whole to the client, each repeating 23 field names (7 never read client-side) plus two timestamps the client only reduces to a max.
+- Impact: New `/ex-dividend/upcoming` (ISR `revalidate = 600`; `/api/dividends/upcoming?days=30`, same backend cache as the homepage widget; not force-dynamic because that turns every fetch into no-store) groups events by ex-date with 今天/明天 labels, per-date last buy date (「預估」 when not `official_twse`; today's group says it is too late to buy), a next-14-days cash payout block, links to current/next month pages, `/stock` and the knowledge article, BreadcrumbList, and an answer-first summary used as the meta description; `noindex` when the backend fails or nothing is upcoming. Linked from the homepage discovery block, `/ex-dividend`, footer and sitemap (daily, 0.9). `/screener` now passes `packScreenerRows(rows)` — 14 client-read fields as value arrays plus precomputed `priceUpdatedAt` / `dividendMaintainedAt` — and ScreenerClient unpacks once with `useMemo`; filtering/sorting code is unchanged. Ranking pages still receive full rows server-side.
+- Validation: `bun test tests/` (56 passed); `next build` + `next start` against a mock backend with 1,900 screener rows: `/screener` HTML 244 KB (vs 1.37 MB in production with real data), 「全市場 1900 檔」, 50 SSR rows, update dates intact, dropped fields absent; `/ex-dividend/upcoming` 200 + `index, follow` + self canonical + breadcrumb, group headers and summary as expected; homepage and sitemap link it.
+
 ## 2026-11-30 — Answer-first Stock Pages, Breadcrumbs, Display Fixes
 
 - Status: done (deploy after backend `last_buy_date` on `/api/stock/{id}`)

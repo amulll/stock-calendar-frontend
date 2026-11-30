@@ -67,12 +67,20 @@ export default function ExDividendIndexPage() {
           <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">
             依除息日（除權日）所在月份整理台股除權息事件，列出每檔的現金股利、股票股利、現金發放日與事件參考殖利率。首頁的股利日曆以現金發放日排列，適合確認何時入帳；本區以除息日排列，適合查詢哪些股票在該月除息。
           </p>
-          <Link
-            href={`/ex-dividend/${currentSlug}`}
-            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-          >
-            查看 {current.year}年{current.month}月除權息 →
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={`/ex-dividend/${currentSlug}`}
+              className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              查看 {current.year}年{current.month}月除權息 →
+            </Link>
+            <Link
+              href="/ex-dividend/upcoming"
+              className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 bg-white px-4 text-sm font-bold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              近期除權息與最後買進日 →
+            </Link>
+          </div>
         </header>
 
         {years
