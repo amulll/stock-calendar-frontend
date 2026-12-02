@@ -1,5 +1,21 @@
 # Technical Development Log
 
+## 2026-12-02 — Data Terms Page; Dataset license
+
+- Status: done
+- Priority: low
+- Area: Structured Data, Legal Pages
+- Files:
+
+  - app/data-terms/page.js
+  - app/stock/[id]/page.js
+  - app/sitemap.js
+  - components/Footer.js
+- Why: Search Console flagged the stock-page Dataset structured data with a non-critical "license field missing" issue; the site had no data usage terms at all. Owner chose a custom terms page over removing the Dataset markup.
+- Impact: New `/data-terms` (owner-approved wording): personal, teaching, news and research use may quote small amounts with attribution to uGoodly and the original sources; bulk/automated scraping, republishing most of the data, or commercial use needs written consent (contact@ugoodly.com); raw TWSE/TPEX/MOPS data keeps its own terms. Stock-page Dataset JSON-LD gains `"license": "https://ugoodly.com/data-terms"`. Linked from the footer and sitemap; BreadcrumbList on the page.
+- Validation: `bun test tests/` (56 passed); `next build` + `next start` against the mock backend: `/data-terms` 200 with self canonical, `/stock/0056` Dataset `license` present, footer and sitemap links present.
+- Next: After deploy, use "Validate fix" on the Dataset issue in Search Console.
+
 ## 2026-11-30 — Upcoming Ex-Dividend Page; Slimmer Screener Payload
 
 - Status: done (frontend only; no backend change)

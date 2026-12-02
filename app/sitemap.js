@@ -57,6 +57,7 @@ export default async function sitemap() {
     { url: `${BASE_URL}/about`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/disclaimer`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE_URL}/data-terms`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const monthRoutes = await getExDividendMonthRoutes();

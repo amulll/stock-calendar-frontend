@@ -48,6 +48,9 @@ export default function Footer() {
             <Link href="/disclaimer" className="hover:text-blue-600 transition">
               免責聲明
             </Link>
+            <Link href="/data-terms" className="hover:text-blue-600 transition">
+              資料使用條款
+            </Link>
             <Link href="/privacy" className="hover:text-blue-600 transition">
               隱私權政策
             </Link>

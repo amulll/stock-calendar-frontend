@@ -189,6 +189,7 @@ export default async function StockPage({ params }) {
       "description": `${info.stock_name} (${id}) 的除權息日、現金股利、發放日、事件參考價與填息研究資料。`,
       "url": `https://ugoodly.com/stock/${id}`,
       "isAccessibleForFree": true,
+      "license": "https://ugoodly.com/data-terms",
       "creator": { "@type": "Organization", "name": "uGoodly" },
       ...(historyDates.length > 0
         ? { "temporalCoverage": `${historyDates[0]}/${historyDates[historyDates.length - 1]}` }
