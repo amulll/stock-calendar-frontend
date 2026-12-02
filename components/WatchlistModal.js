@@ -123,6 +123,8 @@ export default function WatchlistModal({
             </button>
             {subscriptionGuideOpen && (
               <CalendarSubscribeGuide
+                codes={watchlist}
+                source="watchlist_modal"
                 onClose={() => setSubscriptionGuideOpen(false)}
               />
             )}

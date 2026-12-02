@@ -507,6 +507,8 @@ export default function PortfolioModal({
                   {subscriptionGuideOpen && (
                     <div className="col-span-2 sm:col-span-3">
                       <CalendarSubscribeGuide
+                        codes={watchlist}
+                        source={variant === "page" ? "portfolio_page" : "portfolio_modal"}
                         onClose={() => setSubscriptionGuideOpen(false)}
                       />
                     </div>

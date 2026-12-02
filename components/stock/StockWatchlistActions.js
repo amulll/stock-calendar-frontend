@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Heart, Loader2, Wallet } from "lucide-react";
+import { CalendarPlus, Heart, Loader2, Wallet } from "lucide-react";
 
+import CalendarSubscribeGuide from "../CalendarSubscribeGuide";
 import { useWatchlist } from "../../hooks/useWatchlist";
 import { trackEvent } from "../../lib/analytics";
 
@@ -13,6 +15,7 @@ export default function StockWatchlistActions({ stockCode, stockName }) {
     hydrated,
     storageAvailable,
   } = useWatchlist();
+  const [subscribeOpen, setSubscribeOpen] = useState(false);
 
   if (!hydrated) {
     return (
@@ -69,10 +72,36 @@ export default function StockWatchlistActions({ stockCode, stockName }) {
         </Link>
       )}
 
+      <button
+        type="button"
+        onClick={() => {
+          setSubscribeOpen((open) => !open);
+          if (!subscribeOpen) trackEvent("calendar_subscribe_open", { source: "stock_page" });
+        }}
+        aria-expanded={subscribeOpen}
+        aria-controls={subscribeOpen ? `calendar-subscribe-${stockCode}` : undefined}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
+      >
+        <CalendarPlus size={18} aria-hidden="true" />
+        訂閱除息與入帳提醒
+      </button>
+
       {!storageAvailable && (
         <p className="w-full text-xs leading-5 text-rose-600" role="alert">
           瀏覽器儲存空間目前不可用，無法在此裝置保存自選股。
         </p>
+      )}
+
+      {subscribeOpen && (
+        <div id={`calendar-subscribe-${stockCode}`} className="w-full max-w-md">
+          <CalendarSubscribeGuide
+            codes={[stockCode]}
+            isWatchlist={false}
+            title={`把 ${stockName} 的除息日與入帳日加入行事曆`}
+            source="stock_page"
+            onClose={() => setSubscribeOpen(false)}
+          />
+        </div>
       )}
     </div>
   );

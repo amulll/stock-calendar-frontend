@@ -363,6 +363,8 @@ export default function FilterBar({
                 className="fixed left-1/2 top-1/2 z-[90] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-96 md:max-w-[calc(100vw-2rem)] md:translate-x-0 md:translate-y-0"
               >
                 <CalendarSubscribeGuide
+                  codes={Array.from(watchlistSet || [])}
+                  source="homepage_toolbar"
                   onClose={() => setSubscriptionGuideOpen(false)}
                 />
               </div>

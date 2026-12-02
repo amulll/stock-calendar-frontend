@@ -1,5 +1,25 @@
 # Technical Development Log
 
+## 2026-12-02 — Calendar Subscription: One-click Add and Stock-page Entry
+
+- Status: done (frontend only; backend feed unchanged)
+- Priority: medium
+- Area: Calendar Subscription, Retention
+- Files:
+
+  - lib/calendarFeed.mjs
+  - tests/calendarFeed.test.mjs
+  - lib/calendarSubscribe.js
+  - components/CalendarSubscribeGuide.js
+  - components/stock/StockWatchlistActions.js
+  - components/FilterBar.js
+  - components/WatchlistModal.js
+  - components/PortfolioModal.js
+- Why: The ICS subscription already worked in production (`/api/proxy/api/calendar.ics?codes=…`, verified 2026-12-02) but only offered "copy the link and paste it into your calendar", had no stock-page entry, and never told users the URL is a snapshot of the watchlist.
+- Impact: `CalendarSubscribeGuide` now shows 「加入 Google 日曆」 (`calendar.google.com/calendar/r?cid=webcal://…`) and 「加入 Apple 日曆」 (`webcal://…`) buttons plus a copy-link fallback; notes that adding/removing watchlist stocks requires re-subscribing (`isWatchlist`) and warns when the list exceeds the backend's 60-code cap; a failed clipboard copy shows the URL for manual copying. Callers pass `codes` from their own watchlist state (FilterBar `watchlistSet`, WatchlistModal / PortfolioModal `watchlist`) so the links follow edits made while the guide is open; stock pages get a 「訂閱除息與入帳提醒」 button (`aria-expanded`/`aria-controls`) that subscribes just that stock. Feed URLs are built by `buildCalendarFeedUrl` (dedupe, uppercase, 60 cap) shared with `subscribeToCalendar`. Analytics `calendar_subscribe` gains `google` / `apple` results and per-entry `source`.
+- Validation: `bun test tests/` (60 passed, 4 new; the package script is `node --test`, Node is not installed on this machine so Bun's node:test runner was used); `next build`; headless browser on `/stock/0056` at 390/1280 px: button toggles the guide (`aria-expanded`), Google/Apple hrefs carry `codes=0056` only (ignores the stored watchlist), close works, no page errors. Not verified: the Google one-click flow while signed in, and the Apple `webcal://` hand-off on a real device.
+- Not done (owner chose frontend only): backend DTSTAMP/line folding, last-buy-date events, feed caching, and the 30/min per-IP limit that Google's shared fetchers may hit as subscriptions grow.
+
 ## 2026-12-02 — Knowledge Article: When Dividends Arrive (股利什麼時候入帳)
 
 - Status: done
