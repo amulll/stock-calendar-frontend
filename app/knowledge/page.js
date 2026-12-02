@@ -39,7 +39,7 @@ const FAQ_JSON_LD = {
       name: "現金股利發放日是什麼時候？",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "「發放日」(Payment Date) 是現金真正匯入你銀行戶頭的日子。通常會在除息日之後的 3 到 5 週左右發放，每家公司的作業時間不同。uGoodly 日曆上的綠色圓點就是指這個領錢的日子。",
+        text: "「發放日」(Payment Date) 是現金真正匯入你銀行戶頭的日子。依 uGoodly 統計，個股從除息到發放的中位數是 28 天、ETF 是 24 天，每家公司的作業時間不同。uGoodly 日曆上的綠色圓點就是指這個領錢的日子。",
       },
     },
     {
@@ -253,7 +253,7 @@ export default function KnowledgePage() {
             <ul className="list-disc pl-5 space-y-2 bg-slate-50 p-4 rounded-xl">
               <li>
                 <strong>時間差：</strong>
-                通常在除息日之後的 <strong>3 ~ 5 週</strong> 左右，每家公司作業時間不同。
+                依 uGoodly 統計，個股從除息到發放的中位數是 <strong>28 天</strong>、ETF 是 <strong>24 天</strong>，每家公司作業時間不同。
               </li>
               <li>
                 <strong>查詢方式：</strong>
@@ -267,8 +267,15 @@ export default function KnowledgePage() {
                 中，我們會用綠色圓點標示「實際入帳日」。
               </li>
               <li>
-                <strong>注意事項：</strong>
-                如果發放日遇到假日，銀行通常會順延到下一個工作日入帳。
+                <strong>完整說明：</strong>
+                入帳天數統計、補充保費與匯費怎麼扣，請看{" "}
+                <Link
+                  href="/knowledge/dividend-pay-date"
+                  className="text-blue-600 hover:underline font-medium"
+                >
+                  股利什麼時候入帳？
+                </Link>
+                。
               </li>
             </ul>
             <p>

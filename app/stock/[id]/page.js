@@ -341,6 +341,12 @@ export default async function StockPage({ params }) {
                       </div>
                     </div>
                   </div>
+                  <Link
+                    href="/knowledge/dividend-pay-date"
+                    className="mt-3 inline-flex text-xs font-bold text-blue-700 hover:underline"
+                  >
+                    股利什麼時候入帳？實領金額怎麼算 →
+                  </Link>
                 </div>
               </div>
             </section>

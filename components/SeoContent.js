@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const knowledgeLinks = [
   { href: "/knowledge#ex-date", label: "除息交易日" },
-  { href: "/knowledge#pay-date", label: "股利發放日" },
+  { href: "/knowledge/dividend-pay-date", label: "股利什麼時候入帳" },
   { href: "/knowledge#yield", label: "殖利率怎麼看" },
 ];
 

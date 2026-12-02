@@ -1,5 +1,22 @@
 # Technical Development Log
 
+## 2026-12-02 — Knowledge Article: When Dividends Arrive (股利什麼時候入帳)
+
+- Status: done
+- Priority: medium
+- Area: Editorial Content, Internal Linking
+- Files:
+
+  - app/knowledge/dividend-pay-date/page.js
+  - app/knowledge/page.js
+  - components/SeoContent.js
+  - app/ex-dividend/upcoming/page.js
+  - app/stock/[id]/page.js
+  - app/sitemap.js
+- Why: 「股利入帳日／股利什麼時候入帳」 is the angle where uGoodly's pay-date-first calendar differs from the large incumbents; the knowledge page only said 「3 ~ 5 週」 with no source.
+- Impact: New `/knowledge/dividend-pay-date` (Article + BreadcrumbList): last buy date / ex-date / pay date definitions with a 2330 timeline, original statistics from 5,131 cash events (ex-dates 2025-01 to 2026-11 with a pay date: stocks median 28 days, IQR 24–30, p90 34; ETFs median 24, IQR 23–27, p90 29; no weekend pay dates, Friday 38%), why the credited amount is lower (NHI supplementary premium 2.11% on a single payment ≥ NT$20,000, capped at NT$10M; remittance fee commonly NT$10 but varies), stock dividends via TDCC book-entry, how to look up dates and amounts, and a source list (TWSE investor QA, NHI 2026 document, TDCC corpAction and eNotice). Unverified claims from the old knowledge card (fixed 3–5 weeks, holiday postponement) were replaced with the statistics in both visible text and the FAQPage JSON-LD. Linked from `/knowledge`, the homepage knowledge links, the upcoming page payout block, every stock page schedule card, and the sitemap.
+- Validation: `bun test tests/` (56 passed); `next build` + `next start` against the mock backend: 200, self canonical, Article + BreadcrumbList, links from `/`, `/knowledge`, `/stock/0056`, `/ex-dividend/upcoming` and sitemap; 390 px screenshot checked (stats table fits without horizontal scroll). Statistics were computed from the production `/api/dividends/by-ex-month` data on 2026-12-02 and are static in the page.
+
 ## 2026-12-02 — Data Terms Page; Dataset license
 
 - Status: done

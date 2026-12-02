@@ -214,7 +214,12 @@ export default async function UpcomingExDividendPage() {
         {payGroups.length > 0 && (
           <section className="mt-4 rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-black text-slate-900">近 {PAY_SOON_DAYS} 天現金股利入帳</h2>
-            <p className="mt-1 text-xs leading-6 text-slate-500">依現金發放日整理；實際入帳時間以券商與銀行作業為準。</p>
+            <p className="mt-1 text-xs leading-6 text-slate-500">
+              依現金發放日整理；實際入帳時間以券商與銀行作業為準。
+              <Link href="/knowledge/dividend-pay-date" className="ml-1 font-bold text-blue-700 hover:underline">
+                股利什麼時候入帳？
+              </Link>
+            </p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               {payGroups.map((group) => (
                 <div key={group.date} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
