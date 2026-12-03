@@ -15,7 +15,12 @@ import { getServerBackendUrl } from "../../../lib/backend";
 import { getDividendType, exDateLabel } from "../../../lib/dividendEvent";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
 import { buildStockMetadataTitle, getTaipeiDate } from "../../../lib/stockMetadata.mjs";
-import { buildStockMetaDescription, buildStockSummary, pickHeadlineEvent } from "../../../lib/stockSummary.mjs";
+import {
+  buildDatasetDescription,
+  buildStockMetaDescription,
+  buildStockSummary,
+  pickHeadlineEvent,
+} from "../../../lib/stockSummary.mjs";
 
 // 設定 ISR 快取時間：股利資料一天最多變一次，1 小時重新驗證足夠，
 // 大幅降低後端負載並加快 SEO 頁面的 TTFB
@@ -186,7 +191,8 @@ export default async function StockPage({ params }) {
       "@context": "https://schema.org",
       "@type": "Dataset",
       "name": `${info.stock_name} (${id}) 歷年股利資料`,
-      "description": `${info.stock_name} (${id}) 的除權息日、現金股利、發放日、事件參考價與填息研究資料。`,
+      // Google 要求 Dataset description 50～5000 字元；短名稱（如 6116 彩晶）原本只有約 40 字元
+      "description": buildDatasetDescription({ stockName: info.stock_name, stockCode: id, history }),
       "url": `https://ugoodly.com/stock/${id}`,
       "isAccessibleForFree": true,
       "license": "https://ugoodly.com/data-terms",

@@ -1,5 +1,20 @@
 # Technical Development Log
 
+## 2026-12-03 — Dataset description Minimum Length
+
+- Status: done
+- Priority: medium
+- Area: Structured Data
+- Files:
+
+  - lib/stockSummary.mjs
+  - tests/stockSummary.test.mjs
+  - app/stock/[id]/page.js
+- Why: Search Console flagged 「description 欄位中的字串長度無效」 on stock-page Dataset markup (e.g. 00986D, 00950B, 00714, 3289 宜特, 6116 彩晶). Google requires 50–5,000 characters; the old template 「{名稱} ({代號}) 的除權息日…資料。」 fell to ~40 characters for short names, and blocked "Validate fix" for the license issue.
+- Impact: `buildDatasetDescription` states the coverage (first–last ex-date and event count), the fields and the sources (~110 characters), with a guard that appends a short sentence if ever below 50. Visible page text unchanged.
+- Validation: `bun test tests/` (64 passed, 1 new covering short names and empty history); `next build` + `next start` against the mock backend: Dataset description 111–114 characters with `license` intact.
+- Next: Owner restarts "Validate fix" for both Dataset issues in Search Console.
+
 ## 2026-12-03 — Sitemap lastmod Reflects Page Revisions
 
 - Status: done

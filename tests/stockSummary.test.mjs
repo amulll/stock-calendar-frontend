@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  DATASET_DESCRIPTION_MIN_LENGTH,
+  buildDatasetDescription,
   buildStockMetaDescription,
   buildStockSummary,
   formatDividendAmount,
@@ -95,6 +97,28 @@ test("past summary says whether the payout has been paid and labels ex-rights ev
     buildStockSummary({ stockName: "X", stockCode: "1", event: { ex_date: "2026-01-01" }, isUpcoming: false, today: TODAY }),
     null
   );
+});
+
+test("dataset description states coverage and always meets Google's 50-character minimum", () => {
+  const text = buildDatasetDescription({
+    stockName: "主動復華金融債息",
+    stockCode: "00986D",
+    history: [{ ex_date: "2026-10-16" }, { ex_date: "2026-07-16" }],
+  });
+  assert.equal(
+    text,
+    "收錄 主動復華金融債息 (00986D) 2026/7/16 至 2026/10/16 共 2 次除權息事件的除權息日、現金股利、股票股利、發放日、事件參考價、殖利率與填息天數，資料參考臺灣證券交易所、證券櫃檯買賣中心與公開資訊觀測站。"
+  );
+  for (const [stockName, stockCode, history] of [
+    ["A", "1", []],
+    ["凱基A級公司債", "00950B", [{ ex_date: "2026-11-18" }]],
+    ["群益道瓊美國地產", "00714", null],
+  ]) {
+    assert.ok(
+      buildDatasetDescription({ stockName, stockCode, history }).length >= DATASET_DESCRIPTION_MIN_LENGTH,
+      stockCode
+    );
+  }
 });
 
 test("meta description uses page data and falls back to generic text", () => {
