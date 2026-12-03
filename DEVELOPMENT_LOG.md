@@ -1,5 +1,20 @@
 # Technical Development Log
 
+## 2026-12-03 — Sitemap lastmod Reflects Page Revisions
+
+- Status: done
+- Priority: medium
+- Area: Sitemap
+- Files:
+
+  - lib/sitemapDates.mjs
+  - tests/sitemapDates.test.mjs
+  - app/sitemap.js
+- Why: Stock pages' main content changed site-wide on 2026-12-02 (answer-first summary, H1, last buy date, data-driven descriptions), but sitemap lastmod only followed `content_updated_at`, so Google had no signal to recrawl the 1,938 stock pages; the homepage, `/knowledge`, and the new article / data terms page had no lastmod at all.
+- Impact: Stock URLs use the newer of the backend `last_modified` (max `content_updated_at`) and `STOCK_PAGE_REVISED_AT` (2026-12-02 Taipei). Static routes listed in `STATIC_PAGE_REVISED_AT` get their real revision date (`/` 2026-11-30, `/knowledge`, `/knowledge/dividend-pay-date`, `/data-terms` 2026-12-02); other static routes, month pages and daily-changing pages (`/ex-dividend/upcoming`, `/stock`, rankings, screener) stay without lastmod or keep the content-based date. Rule documented in the module: bump these constants only for main-content changes, never for styling or footer edits, so Google keeps trusting lastmod.
+- Validation: `bun test tests/` (63 passed, 3 new); `next build` + `next start` against the mock backend: every stock URL carries `2026-12-01T16:00:00.000Z` (Taipei 12-02), listed static pages carry their dates, others none.
+- Next: Owner resubmits the sitemap in Search Console after deploy.
+
 ## 2026-12-02 — Calendar Subscription: One-click Add and Stock-page Entry
 
 - Status: done (frontend only; backend feed unchanged)
