@@ -1,5 +1,23 @@
 # Technical Development Log
 
+## 2026-12-04 — Knowledge Article: 2026 Dividend Investing Review (2026 存股回顧與 2027 觀察)
+
+- Status: done
+- Priority: medium
+- Area: SEO, Content
+- Files:
+
+  - app/knowledge/2026-dividend-investing-review/page.js
+  - app/knowledge/2026-dividend-investing-review/reviewData.mjs
+  - app/knowledge/page.js
+  - components/SeoContent.js
+  - app/sitemap.js
+  - lib/sitemapDates.mjs
+- Why: Owner wants regular data-driven articles to grow search visibility beyond stock-code queries; 「2026／2027 存股」 searches peak from December to January.
+- Impact: New `/knowledge/2026-dividend-investing-review` (Article + FAQPage + BreadcrumbList), framed as data observation, not stock recommendation (disclaimer at the end only, per owner). Sections: 2026 overview (2,675 events Jan 1–Nov 30 vs 2,403 a year earlier; 77% of stock events in Jun–Aug), stock yield distribution by year and by TWSE industry (2026 median 3.12%), fill rates for the same Jan–Sep window 2022–2026 (30-day 67.3% in 2026) and by single-event yield bucket, consecutive cash-dividend years since 2016 (787 stocks every year), ETF frequency / income composition / 16 popular ETFs, cash-flow notes (pay-date gap, quarterly cycles for monthly income, NHI premium, dividend tax options), and a transparent 3-condition screen (1,468 → 787 → 312 → 112 stocks, sorted by code, collapsed in `<details>`). Linked from `/knowledge`, homepage knowledge links and the sitemap; links out to ranking, month, upcoming, screener and stock pages.
+- Validation: `bun test tests/`; `next build` + `next start` against the mock backend: 200, Article + FAQPage + BreadcrumbList, no console errors, no page-level horizontal overflow at 390 px and 1280 px. Statistics computed from production `/api/dividends/by-ex-month` (2012–2026) on 2026-12-03 and are static in the page; 105 anomalous records (duplicate pay date, or pay date more than 100 days after the ex-date — mostly ETFs with ex-dates recorded around 2017) were excluded from the statistics.
+- Next: Update with full-year 2026 numbers in early January 2027 (bump `dateModified` and the sitemap revision date). The anomalous duplicate records still exist in the production database and need a separate backend cleanup.
+
 ## 2026-12-03 — Dataset description Minimum Length
 
 - Status: done

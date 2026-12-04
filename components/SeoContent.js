@@ -3,6 +3,7 @@ import Link from "next/link";
 const knowledgeLinks = [
   { href: "/knowledge#ex-date", label: "除息交易日" },
   { href: "/knowledge/dividend-pay-date", label: "股利什麼時候入帳" },
+  { href: "/knowledge/2026-dividend-investing-review", label: "2026 存股回顧" },
   { href: "/knowledge#yield", label: "殖利率怎麼看" },
 ];
 

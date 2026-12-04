@@ -145,6 +145,19 @@ export default function KnowledgePage() {
           </div>
         </div>
 
+        <section className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 md:p-6">
+          <div className="text-xs font-black uppercase tracking-[0.14em] text-emerald-800">年度資料回顧</div>
+          <h2 className="mt-2 text-xl font-black tracking-tight text-slate-950">
+            2026 存股回顧與 2027 觀察
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-700">
+            從 2,675 次除權息看殖利率、填息與配息穩定度，比較熱門高股息 ETF，並公開 2027 年的觀察條件。
+          </p>
+          <Link href="/knowledge/2026-dividend-investing-review" className="mt-3 inline-flex text-sm font-black text-emerald-900 hover:underline">
+            閱讀完整回顧 →
+          </Link>
+        </section>
+
         <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-6">
           <div className="text-xs font-black uppercase tracking-[0.14em] text-amber-800">資料正確性專題</div>
           <h2 className="mt-2 text-xl font-black tracking-tight text-slate-950">
