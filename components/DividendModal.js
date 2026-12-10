@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { X, DollarSign } from "lucide-react";
 import ModalContainer from "./ModalContainer";
+import { estimateSuffix } from "../lib/dividendEvent";
 
 export default function DividendModal({
   isOpen,
@@ -64,7 +65,7 @@ export default function DividendModal({
                     {Number(div.cash_dividend) > 0 ? (
                       <>
                         <div className="text-sm font-medium text-slate-500">
-                          現金股利
+                          現金股利{estimateSuffix(div)}
                         </div>
                         <div className="flex items-center justify-end gap-1 text-lg font-bold text-emerald-600">
                           <DollarSign size={14} />

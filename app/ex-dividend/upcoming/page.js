@@ -3,6 +3,7 @@ import { cache } from "react";
 import { ArrowLeft, CalendarDays, ListFilter } from "lucide-react";
 
 import BreadcrumbJsonLd from "../../../components/BreadcrumbJsonLd";
+import EstimateTag from "../../../components/EstimateTag";
 import { getServerBackendUrl } from "../../../lib/backend";
 import { EVENT_TYPE_LABELS, YIELD_REVIEW_THRESHOLD, describeDate, getEventType } from "../../../lib/exDividendMonths.mjs";
 import { getTaipeiDate } from "../../../lib/stockMetadata.mjs";
@@ -18,6 +19,7 @@ import {
   upcomingMonthLinks,
 } from "../../../lib/upcomingDividends.mjs";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
+import { estimateSuffix } from "../../../lib/dividendEvent";
 
 // ISR 每 10 分鐘重新產生：「今天／明天」跨午夜後最多晚 10 分鐘更新。
 // 不用 force-dynamic：那會讓頁面內所有 fetch 變成 no-store，每個請求（含爬蟲）都打後端。
@@ -197,7 +199,10 @@ export default async function UpcomingExDividendPage() {
                         </Link>
                       </th>
                       <td className="px-3 py-2.5 text-slate-600">{EVENT_TYPE_LABELS[getEventType(row)]}</td>
-                      <td className="px-3 py-2.5 text-right font-medium text-slate-700">{amountLabel(row.cash_dividend)}</td>
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-700">
+                        {amountLabel(row.cash_dividend)}
+                        <EstimateTag item={row} className="ml-1" />
+                      </td>
                       <td className="px-3 py-2.5 text-right font-medium text-slate-700">{amountLabel(row.stock_dividend)}</td>
                       <td className="px-3 py-2.5 text-right font-medium text-slate-700">{yieldLabel(row)}</td>
                       <td className="px-4 py-2.5 text-right text-slate-600">
@@ -232,7 +237,7 @@ export default async function UpcomingExDividendPage() {
                       <li key={`${row.stock_code}-${index}`}>
                         <Link href={`/stock/${row.stock_code}`} className="text-slate-700 hover:text-blue-700 hover:underline">
                           <span className="font-mono font-bold">{row.stock_code}</span> {row.stock_name}
-                          <span className="ml-1 text-xs text-slate-500">{amountLabel(row.cash_dividend)}</span>
+                          <span className="ml-1 text-xs text-slate-500">{amountLabel(row.cash_dividend)}{estimateSuffix(row)}</span>
                         </Link>
                       </li>
                     ))}

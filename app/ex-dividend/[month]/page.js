@@ -4,6 +4,7 @@ import { cache } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, ListFilter } from "lucide-react";
 
 import BreadcrumbJsonLd from "../../../components/BreadcrumbJsonLd";
+import EstimateTag from "../../../components/EstimateTag";
 import { getExMonthDividends } from "../../../lib/exDividendData";
 import {
   EVENT_TYPE_LABELS,
@@ -18,6 +19,7 @@ import {
   summarizeMonth,
 } from "../../../lib/exDividendMonths.mjs";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
+import { estimateSuffix } from "../../../lib/dividendEvent";
 
 export const revalidate = 3600;
 
@@ -191,7 +193,7 @@ export default async function ExDividendMonthPage({ params }) {
                     <span className="text-sm font-medium text-slate-600">{row.stock_name}</span>
                     <span className="mt-1 block text-lg font-black text-emerald-700">{eventYield.toFixed(2)}%</span>
                     <span className="block text-xs text-slate-500">
-                      {shortDate(row.ex_date)} 除息 · 現金 {amountLabel(row.cash_dividend)}
+                      {shortDate(row.ex_date)} 除息 · 現金 {amountLabel(row.cash_dividend)}{estimateSuffix(row)}
                     </span>
                   </Link>
                 </li>
@@ -242,7 +244,10 @@ export default async function ExDividendMonthPage({ params }) {
                         </Link>
                       </th>
                       <td className="px-3 py-2.5 text-slate-600">{EVENT_TYPE_LABELS[getEventType(row)]}</td>
-                      <td className="px-3 py-2.5 text-right font-medium text-slate-700">{amountLabel(row.cash_dividend)}</td>
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-700">
+                        {amountLabel(row.cash_dividend)}
+                        <EstimateTag item={row} className="ml-1" />
+                      </td>
                       <td className="px-3 py-2.5 text-right font-medium text-slate-700">{amountLabel(row.stock_dividend)}</td>
                       <td className="px-3 py-2.5 text-right font-medium text-slate-700">{yieldLabel(row)}</td>
                       <td className="px-4 py-2.5 text-right text-slate-600">

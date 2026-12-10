@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { getDividendType, exDateLabel } from "../../lib/dividendEvent";
+import { getDividendType, exDateLabel, estimateSuffix } from "../../lib/dividendEvent";
 import { getEventYield } from "../../lib/yieldMetrics.mjs";
 
 // 個股頁底部的 SEO 說明文章：依最新一筆配息與歷史紀錄自動生成敘述
@@ -37,7 +37,7 @@ export default function StockSeoArticle({ info, latestDividend, metrics, isUpcom
         ) : (
           <>
             的現金股利為{" "}
-            <strong>{Number(cash_dividend).toFixed(3)} 元</strong>。
+            <strong>{Number(cash_dividend).toFixed(3)} 元</strong>{estimateSuffix(latestDividend)}。
             {referenceYield !== null && (
               <>
                 {" "}以該次事件參考價 <strong>{latestDividend.stock_price} 元</strong>計算，

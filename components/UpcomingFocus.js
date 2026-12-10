@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { differenceInCalendarDays, parseISO, format } from "date-fns";
 import { Hourglass, Banknote, Heart, ChevronDown } from "lucide-react";
-import { getDividendType } from "../lib/dividendEvent";
+import { getDividendType, estimateSuffix } from "../lib/dividendEvent";
 
 const MAX_ITEMS = 5; // 展開後每欄上限
 const STRIP_ITEMS = 3; // 收合時單行顯示幾筆
@@ -239,7 +239,7 @@ export default function UpcomingFocus({ watchlistSet, onStockClick }) {
                     amountLabel={
                       getDividendType(item) === "stock"
                         ? `配股 ${Number(item.stock_dividend || 0)}`
-                        : `配 ${Number(item.cash_dividend || 0)} 元`
+                        : `配 ${Number(item.cash_dividend || 0)} 元${estimateSuffix(item)}`
                     }
                     onStockClick={onStockClick}
                   />
@@ -266,7 +266,7 @@ export default function UpcomingFocus({ watchlistSet, onStockClick }) {
                     dateObj={dateObj}
                     days={days}
                     tracked={watchlistSet.has(item.stock_code)}
-                    amountLabel={`$${Number(item.cash_dividend || 0)}/股`}
+                    amountLabel={`$${Number(item.cash_dividend || 0)}/股${estimateSuffix(item)}`}
                     onStockClick={onStockClick}
                   />
                 ))

@@ -2,6 +2,7 @@
 
 import { format, isSameDay, isSameMonth } from "date-fns";
 import { Heart } from "lucide-react";
+import EstimateTag from "./EstimateTag";
 
 const DEFAULT_SHARES = 1000;
 
@@ -151,6 +152,7 @@ export default function CalendarGrid({
                       Number(div.cash_dividend) > 0 ? (
                         <span className="ml-1 whitespace-nowrap rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-black text-emerald-700">
                           +{formatMoney(amountOf(div))}
+                          <EstimateTag item={div} className="ml-0.5" />
                         </span>
                       ) : (
                         // 純配股：現金入帳為 0，標示配股避免顯示 +$0

@@ -17,7 +17,7 @@ import Loading from "./Loading";
 import { startOfDay, parseISO } from "date-fns";
 import { useToast } from "../hooks/useToast";
 import { useStockDetail } from "../hooks/useStockDetail";
-import { getDividendType, exDateLabel, dividendAmountLabel } from "../lib/dividendEvent";
+import { getDividendType, exDateLabel, dividendAmountLabel, estimateSuffix } from "../lib/dividendEvent";
 import { getEventYield } from "../lib/yieldMetrics.mjs";
 
 const GOOGLE_CALENDAR_URL = "https://calendar.google.com/calendar/render";
@@ -164,7 +164,7 @@ export default function StockModal({
           <strong className="ml-1">
             {getDividendType(currentEvent) === "stock"
               ? `配股 ${Number(currentEvent.stock_dividend || 0)}`
-              : `${Number(currentEvent.cash_dividend || 0).toFixed(2)} 元`}
+              : `${Number(currentEvent.cash_dividend || 0).toFixed(2)} 元${estimateSuffix(currentEvent)}`}
           </strong>
         </p>
         <p>
@@ -208,7 +208,7 @@ export default function StockModal({
         <div className="flex items-center gap-3">
           <div className="font-bold text-slate-800">
             {Number(item.cash_dividend) > 0 || Number(item.stock_dividend) <= 0 ? (
-              `${Number(item.cash_dividend).toFixed(4)} 元`
+              `${Number(item.cash_dividend).toFixed(4)} 元${estimateSuffix(item)}`
             ) : (
               <span className="text-blue-600">
                 配股 {Number(item.stock_dividend).toFixed(4)}
@@ -346,7 +346,7 @@ export default function StockModal({
                         ) : (
                           <>
                             {Number(currentEvent.cash_dividend).toFixed(4)}{" "}
-                            <span className="text-sm">元</span>
+                            <span className="text-sm">元{estimateSuffix(currentEvent)}</span>
                           </>
                         )}
                       </div>

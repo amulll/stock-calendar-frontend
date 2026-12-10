@@ -12,7 +12,7 @@ import StockWatchlistActions from "../../../components/stock/StockWatchlistActio
 import StockFillSummary from "../../../components/stock/StockFillSummary";
 import RelatedStocks from "../../../components/stock/RelatedStocks";
 import { getServerBackendUrl } from "../../../lib/backend";
-import { getDividendType, exDateLabel } from "../../../lib/dividendEvent";
+import { getDividendType, exDateLabel, estimateSuffix } from "../../../lib/dividendEvent";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
 import { buildStockMetadataTitle, getTaipeiDate } from "../../../lib/stockMetadata.mjs";
 import {
@@ -278,7 +278,7 @@ export default async function StockPage({ params }) {
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-700">
                   <div className="mb-1 text-[11px] font-semibold text-slate-500">
-                    {getDividendType(latestEvent) === "stock" ? "股票股利" : "現金股利"}
+                    {getDividendType(latestEvent) === "stock" ? "股票股利" : `現金股利${estimateSuffix(latestEvent)}`}
                   </div>
                   <div className="text-xl font-black tracking-tight text-slate-950">
                     {getDividendType(latestEvent) === "stock"
@@ -312,7 +312,7 @@ export default async function StockPage({ params }) {
               <div className="grid gap-4 p-4 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
                 <div>
                   <div className="mb-1 text-sm font-semibold text-slate-500">
-                    {getDividendType(latestEvent) === "stock" ? "股票股利" : "現金股利"}
+                    {getDividendType(latestEvent) === "stock" ? "股票股利" : `現金股利${estimateSuffix(latestEvent)}`}
                   </div>
                   <div className="text-2xl font-black tracking-tight text-slate-950 md:text-3xl">
                     {getDividendType(latestEvent) === "stock" ? (

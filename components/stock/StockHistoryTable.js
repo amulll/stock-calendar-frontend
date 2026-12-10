@@ -1,6 +1,7 @@
 import { Calendar } from "lucide-react";
 import { getFillPresentation } from "../../lib/fillStatus.mjs";
 import { exDateMonthHref } from "../../lib/seoLinks.mjs";
+import EstimateTag from "../EstimateTag";
 
 // 強制顯示 3 位小數
 function formatDividend(val) {
@@ -97,6 +98,7 @@ export default function StockHistoryTable({ history }) {
                         {Number(item.cash_dividend) > 0 && (
                           <span>{formatDividend(item.cash_dividend)}</span>
                         )}
+                        <EstimateTag item={item} />
                         {Number(item.stock_dividend) > 0 && (
                           <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                             配股 {formatDividend(item.stock_dividend)}

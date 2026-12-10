@@ -1,5 +1,30 @@
 # Technical Development Log
 
+## 2026-12-10 — 「預估」 Label for ETF Estimated Cash Amounts
+
+- Status: done (deploy together with backend `cash_dividend_status`)
+- Priority: high
+- Area: Dividend Display
+- Files:
+
+  - lib/dividendEvent.js
+  - components/EstimateTag.js
+  - components/CalendarGrid.js
+  - components/AgendaList.js
+  - components/DividendModal.js
+  - components/StockModal.js
+  - components/UpcomingFocus.js
+  - components/stock/StockHistoryTable.js
+  - components/stock/StockSeoArticle.js
+  - app/stock/[id]/page.js
+  - app/ex-dividend/upcoming/page.js
+  - app/ex-dividend/[month]/page.js
+  - lib/stockSummary.mjs
+  - tests/estimatedAmount.test.mjs
+- Why: The backend now fills ETF amounts from the issuer's estimate about two weeks before the ex-date, and marks them `cash_dividend_status: "estimated"` until the final amount is announced.
+- Impact: `isEstimatedAmount` / `estimateSuffix` in `lib/dividendEvent.js` (and `dividendAmountLabel`). Amount cells in the calendar grid, stock history table, upcoming and month tables get an amber 「預估」 tag (`EstimateTag`, tooltip 「投信公告的預估金額，實際金額公告後更新」). Text labels (agenda, modals, upcoming focus, stock page 「現金股利（預估）」, SEO article, summary sentence and meta description) get 「（預估）」. Rows without the field (old cache) display as before.
+- Validation: `bun test tests/` 67 passed (3 new); `next build` passed; `next start` against a mock backend with estimated rows: stock page, month page and upcoming page show the tag and text, and confirmed rows show no label.
+
 ## 2026-12-04 — Knowledge Article: 2026 Dividend Investing Review (2026 存股回顧與 2027 觀察)
 
 - Status: done

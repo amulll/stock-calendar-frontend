@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format, isSameDay } from "date-fns";
 import { ChevronDown, Heart } from "lucide-react";
+import { estimateSuffix } from "../lib/dividendEvent";
 
 const DEFAULT_SHARES = 1000;
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
@@ -21,19 +22,20 @@ function getDividendLabels(div, showAmounts, amount) {
   const cash = Number(div.cash_dividend) || 0;
   const stock = Number(div.stock_dividend) || 0;
   const yieldRate = Number(div.yield_rate) || 0;
+  const estimate = estimateSuffix(div);
 
   if (showAmounts && cash > 0) {
     return {
       primary: `+${formatMoney(amount)}`,
       secondary:
         stock > 0
-          ? `每股 ${formatDividend(cash)} 元 · 配股 ${formatDividend(stock)}`
-          : `每股現金 ${formatDividend(cash)} 元`,
+          ? `每股 ${formatDividend(cash)} 元${estimate} · 配股 ${formatDividend(stock)}`
+          : `每股現金 ${formatDividend(cash)} 元${estimate}`,
     };
   }
   if (cash > 0) {
     return {
-      primary: `${formatDividend(cash)} 元`,
+      primary: `${formatDividend(cash)} 元${estimate}`,
       secondary:
         stock > 0
           ? `另配股 ${formatDividend(stock)}`
