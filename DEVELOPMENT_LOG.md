@@ -1,5 +1,21 @@
 # Technical Development Log
 
+## 2026-12-11 — 「ETF 預估配息金額」 Section on Upcoming and Month Pages
+
+- Status: done
+- Priority: high
+- Area: SEO, Dividend Display
+- Files:
+
+  - components/EstimatedEtfSection.js
+  - lib/upcomingDividends.mjs
+  - app/ex-dividend/upcoming/page.js
+  - app/ex-dividend/[month]/page.js
+  - tests/upcomingDividends.test.mjs
+- Why: SEO review (2026-12-11) found that Google's 2026 core updates favour original, non-commodity data and that AI Overviews absorb generic explanations. Issuer estimates published about two weeks before the official amount are data that competing pages and AI answers usually lack, so they should be prominent instead of only a small tag in long tables.
+- Impact: New `EstimatedEtfSection` (h2 「ETF 預估配息金額（投信已公告）」, anchor `#etf-estimates`) lists rows with `cash_dividend_status: "estimated"` whose ex-date is today or later, sorted by ex-date then code (`pickEstimatedUpcoming`). Columns: ETF, estimated cash (second column so it shows on phones without scrolling), ex-date, last buy date (upcoming page only, from `/api/dividends/upcoming`), and pay date. On `/ex-dividend/upcoming` it sits under the header with an amber 「ETF 預估配息 N 檔」 jump chip. On month pages it sits under the header and only appears for the current and future months. No backend or API change.
+- Validation: `bun test tests/` 68 passed (1 new); `next build` passed; `next start` against the mock backend at 390 px and 1280 px: the section renders on the upcoming and December pages, not on a past month, with no page-level horizontal overflow and no console errors.
+
 ## 2026-12-10 — 「預估」 Label for ETF Estimated Cash Amounts
 
 - Status: done (deploy together with backend `cash_dividend_status`)

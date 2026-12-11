@@ -85,3 +85,21 @@ test("month links cover the current and next Taipei month", () => {
     ["/ex-dividend/2027-01", "/ex-dividend/2027-02"]
   );
 });
+
+test("picks estimated amounts that are not yet ex-dividend, sorted by ex-date then code", async () => {
+  const { pickEstimatedUpcoming } = await import("../lib/upcomingDividends.mjs");
+  const rows = [
+    { stock_code: "00934", ex_date: "2026-12-16", cash_dividend: 0.4, cash_dividend_status: "estimated" },
+    { stock_code: "00713", ex_date: "2026-12-21", cash_dividend: 1.25, cash_dividend_status: "estimated" },
+    { stock_code: "00881", ex_date: "2026-12-16", cash_dividend: 1.35, cash_dividend_status: "estimated" },
+    { stock_code: "00921", ex_date: "2026-12-16", cash_dividend: 0.8, cash_dividend_status: null }, // 已是實際金額
+    { stock_code: "00406A", ex_date: "2026-12-02", cash_dividend: 0.138, cash_dividend_status: "estimated" }, // 已除息
+    { stock_code: "00999", ex_date: "2026-12-16", cash_dividend: 0, cash_dividend_status: "estimated" },
+    { stock_code: "0056", ex_date: "2026-12-11", cash_dividend: 0.9, cash_dividend_status: "estimated" }, // 今天除息仍列入
+  ];
+  assert.deepEqual(
+    pickEstimatedUpcoming(rows, "2026-12-11").map((row) => row.stock_code),
+    ["0056", "00881", "00934", "00713"]
+  );
+  assert.deepEqual(pickEstimatedUpcoming(null, "2026-12-11"), []);
+});

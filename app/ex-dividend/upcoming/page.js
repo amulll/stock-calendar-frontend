@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, ListFilter } from "lucide-react";
 
 import BreadcrumbJsonLd from "../../../components/BreadcrumbJsonLd";
 import EstimateTag from "../../../components/EstimateTag";
+import EstimatedEtfSection, { ESTIMATED_SECTION_ID } from "../../../components/EstimatedEtfSection";
 import { getServerBackendUrl } from "../../../lib/backend";
 import { EVENT_TYPE_LABELS, YIELD_REVIEW_THRESHOLD, describeDate, getEventType } from "../../../lib/exDividendMonths.mjs";
 import { getTaipeiDate } from "../../../lib/stockMetadata.mjs";
@@ -13,6 +14,7 @@ import {
   buildUpcomingSummary,
   groupPaySoon,
   groupUpcoming,
+  pickEstimatedUpcoming,
   relativeDayLabel,
   shortDateWithWeekday,
   summarizeUpcoming,
@@ -95,10 +97,14 @@ function groupTitle(isoDate, today) {
 const linkChip =
   "inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400";
 
+// 同 linkChip，只換邊框與文字色（不疊加 class，避免 Tailwind 同屬性衝突）
+const estimateChip = linkChip.replace("border-slate-200", "border-amber-300").replace("text-slate-700", "text-amber-800");
+
 export default async function UpcomingExDividendPage() {
   const { today, data, groups, summaryText } = await loadPage();
   const todayYear = describeDate(today).year;
   const payGroups = data ? groupPaySoon(data.pay_soon, today) : [];
+  const estimatedRows = data ? pickEstimatedUpcoming(data.ex_soon, today) : [];
   const monthLinks = upcomingMonthLinks();
 
   return (
@@ -140,17 +146,26 @@ export default async function UpcomingExDividendPage() {
           <p className="mt-2 max-w-4xl text-xs leading-6 text-slate-500">
             想參與除權息，最晚要在「最後買進日」（除息日前一個交易日）收盤前買進；除息日當天才買進就領不到這次股利。資料範圍：今天（{shortDateWithWeekday(today)}）起 {UPCOMING_DAYS} 天。
           </p>
-          {groups.length > 1 && (
+          {(groups.length > 1 || estimatedRows.length > 0) && (
             <nav aria-label="除息日" className="mt-4 flex flex-wrap gap-2">
-              {groups.map((group) => (
-                <a key={group.date} href={`#date-${group.date}`} className={linkChip}>
-                  {relativeDayLabel(group.date, today)}
-                  <span className="ml-1 text-xs font-semibold text-slate-500">{group.items.length} 檔</span>
+              {estimatedRows.length > 0 && (
+                <a href={`#${ESTIMATED_SECTION_ID}`} className={estimateChip}>
+                  ETF 預估配息
+                  <span className="ml-1 text-xs font-semibold text-slate-500">{estimatedRows.length} 檔</span>
                 </a>
-              ))}
+              )}
+              {groups.length > 1 &&
+                groups.map((group) => (
+                  <a key={group.date} href={`#date-${group.date}`} className={linkChip}>
+                    {relativeDayLabel(group.date, today)}
+                    <span className="ml-1 text-xs font-semibold text-slate-500">{group.items.length} 檔</span>
+                  </a>
+                ))}
             </nav>
           )}
         </header>
+
+        <EstimatedEtfSection rows={estimatedRows} showLastBuy />
 
         {groups.map((group) => (
           <section

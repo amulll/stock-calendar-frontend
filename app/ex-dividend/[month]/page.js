@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, ListFilter } from "lucide-react";
 
 import BreadcrumbJsonLd from "../../../components/BreadcrumbJsonLd";
 import EstimateTag from "../../../components/EstimateTag";
+import EstimatedEtfSection from "../../../components/EstimatedEtfSection";
 import { getExMonthDividends } from "../../../lib/exDividendData";
 import {
   EVENT_TYPE_LABELS,
@@ -20,6 +21,8 @@ import {
 } from "../../../lib/exDividendMonths.mjs";
 import { getEventYield } from "../../../lib/yieldMetrics.mjs";
 import { estimateSuffix } from "../../../lib/dividendEvent";
+import { getTaipeiDate } from "../../../lib/stockMetadata.mjs";
+import { pickEstimatedUpcoming } from "../../../lib/upcomingDividends.mjs";
 
 export const revalidate = 3600;
 
@@ -121,6 +124,8 @@ export default async function ExDividendMonthPage({ params }) {
   const summary = summarizeMonth(rows);
   const groups = groupByExDate(rows);
   const { prev, next } = getAdjacentMonths(value);
+  // 只有當月和之後的月份會有尚未除息的預估金額；過去月份這裡是空的、不顯示區塊
+  const estimatedRows = pickEstimatedUpcoming(rows, getTaipeiDate());
 
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-5 md:px-8 md:py-7">
@@ -175,6 +180,8 @@ export default async function ExDividendMonthPage({ params }) {
             <span>本站資料維護日：{maintenanceLabel(summary.lastUpdated)}</span>
           </div>
         </header>
+
+        <EstimatedEtfSection rows={estimatedRows} />
 
         {summary.topYields.length > 0 && (
           <section className="mt-4 rounded-xl border border-slate-200 bg-white p-5">
