@@ -1,5 +1,19 @@
 ﻿# Technical Development Log
 
+## 2026-12-14 — Annual Review Statistics Script
+
+- Status: done
+- Priority: medium
+- Area: Content tooling
+- Files:
+
+  - scripts/annual-review/annual_review.py
+  - app/knowledge/2026-dividend-investing-review/page.js
+  - app/knowledge/2026-dividend-investing-review/reviewData.mjs
+- Why: The 2026 review article's figures came from one-off scratch scripts. The full-year rewrite in January (cutoff 12/31) needs the same calculations, and the figures should be traceable.
+- Impact: New Python script (standard library only, no new dependency; not part of the Next.js build). Subcommands: `fetch` (public `/api/dividends/by-ex-month` for 2012 onward at 2.2 s per request to stay under 30/min, `/api/screener`, TWSE OpenAPI `t187ap03_L`), `stats` (events, yields, fill rates, stability), `etf` (frequency, income composition, popular ETFs) and `review-data` (writes `SCREEN_RESULTS` and `POPULAR_ETFS`). Year, cutoff and fill-rate cutoff are parameters. Records with pay date outside 0–100 days of the ex-date, or a second record with the same code and pay date, are excluded and listed on stderr. The data directory stays outside the repo. Re-running with the 12/14 data reproduced the published figures, except the 2024 equity ETF count in the event chart, which goes back to 200 (the 12/14 update had counted the 0-cash duplicate 00896 2024-06-20). 00878 `px0` (not displayed) updated to the 2026-02-26 price.
+- Validation: `stats`, `etf` and `review-data` outputs diffed against the 12/14 recompute: same apart from header wording and the 00896 row; `SCREEN_RESULTS` identical (112); `POPULAR_ETFS` differs only in December amounts announced after the 11/30 cutoff, which were not written. `bun test tests/` 68 passed.
+
 ## 2026-12-14 — 2026 Review Article: Recomputed Figures
 
 - Status: done
@@ -11,7 +25,7 @@
   - app/knowledge/2026-dividend-investing-review/reviewData.mjs
   - lib/sitemapDates.mjs
 - Why: Backend data changed after publication: 376 stock-only (配股不配息) events were added, stock-dividend amounts were corrected from ratio to NT$, and ETF ex-dates now follow official data (e.g. 00878 2026-02-26 instead of 02-20). The article's statistics were recomputed with the same 11/30 cutoff.
-- Impact: Updated figures: total events 2,676 (2025 same window 2,458, +9%; stocks 1,619 → 1,568, so the "個股持平" claim became "個股減少約 3%"), stock monthly August 256, December scheduled 131, stock-dividend events 137, cash-dividend up/down 607/636, equity ETF 30-day fill 82.6%, ETF income composition 394 events (65.5% capital gains / 34.0% dividends), ETF frequency table, and 00878 yield sum 10.84%. Yields, stock fill rates, stability and the 112-stock screen are unchanged. Added `MODIFIED_AT` (used for `dateModified` and shown as 「更新」 in the byline), a 12/14 update note in the method section, and bumped the sitemap `lastmod`.
+- Impact: Updated figures: total events 2,676 (2025 same window 2,458, +9%; 2024 equity ETF stays 200 because the 0-cash duplicate 00896 2024-06-20 is excluded; stocks 1,619 → 1,568, so the "個股持平" claim became "個股減少約 3%"), stock monthly August 256, December scheduled 131, stock-dividend events 137, cash-dividend up/down 607/636, equity ETF 30-day fill 82.6%, ETF income composition 394 events (65.5% capital gains / 34.0% dividends), ETF frequency table, and 00878 yield sum 10.84%. Yields, stock fill rates, stability and the 112-stock screen are unchanged. Added `MODIFIED_AT` (used for `dateModified` and shown as 「更新」 in the byline), a 12/14 update note in the method section, and bumped the sitemap `lastmod`.
 - Validation: `bun test tests/` 68 passed; `bun build --no-bundle` syntax check on the page. `next build` not run locally (no node_modules); the VPS build covers it.
 
 ## 2026-12-14 — Proxy Always Sends X-Proxy-Client-IP

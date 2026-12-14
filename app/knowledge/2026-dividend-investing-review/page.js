@@ -16,7 +16,7 @@ const DESCRIPTION =
 // 統計（uGoodly 資料庫，除息日 2026/1/1 ~ 11/30，另註明者除外；2026-12-03 計算，2026-12-14 更新）
 const EVENT_COUNTS = [
   { label: "個股", values: [1564, 1619, 1568] },
-  { label: "股票型 ETF", values: [201, 314, 416] },
+  { label: "股票型 ETF", values: [200, 314, 416] },
   { label: "債券 ETF", values: [354, 524, 650] },
 ];
 const STOCK_MONTHS = [10, 1, 100, 82, 25, 359, 596, 256, 104, 26, 9];
