@@ -1,4 +1,16 @@
-# Technical Development Log
+﻿# Technical Development Log
+
+## 2026-12-14 — Proxy Always Sends X-Proxy-Client-IP
+
+- Status: done
+- Priority: high
+- Area: Security, Rate Limiting
+- Files:
+
+  - app/api/proxy/[...path]/route.js
+- Why: The backend now exempts frontend-server calls (service token without `X-Proxy-Client-IP`) from rate limiting, so SSR/ISR page rendering no longer shares one per-container bucket. Browser requests through the proxy must therefore always carry the header, or they would not be limited.
+- Impact: `/api/proxy` sends `X-Proxy-Client-IP` on every request. The value is `request.ip`, then Caddy's `X-Real-IP`, then `"unknown"` (one shared bucket, still limited). No change for users. Corrected the comment: Caddy sets `X-Real-IP {client_ip}`, which resolves to `CF-Connecting-IP` behind Cloudflare.
+- Validation: `bun test tests/` 68 passed. A scratch bun test with a mocked `next/server` and `fetch` confirmed the header is the real IP when `x-real-ip` is present and `"unknown"` otherwise. `next build` was not run (one-line change in a route handler).
 
 ## 2026-12-11 — 「ETF 預估配息金額」 Section on Upcoming and Month Pages
 

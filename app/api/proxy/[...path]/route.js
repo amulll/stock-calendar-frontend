@@ -27,11 +27,13 @@ export async function GET(request, { params }) {
 
   // 後端依這個 IP 為每位使用者分開限流。不轉發瀏覽器可偽造的 x-forwarded-for。
   // - request.ip：只有部分平台（例如 Vercel）會提供，自架的 Next.js standalone 是空的。
-  // - x-real-ip：VPS 上由 Caddy 用 `header_up X-Real-IP {remote_host}` 覆寫成真實來源 IP，
+  // - x-real-ip：VPS 上由 Caddy 用 `header_up X-Real-IP {client_ip}` 覆寫成真實來源 IP，
   //   瀏覽器自己帶的值會被蓋掉。前端容器只能經 Caddy 連到（不對外開 port），所以可信。
   //   若改部署到不會覆寫這個 header 的地方，要拿掉這個來源，否則使用者可偽造 IP 繞過限流。
-  // 兩者都沒有時，後端會退回代理來源 IP 做限流（所有使用者共用額度）。
-  const clientIp = request.ip || request.headers.get("x-real-ip")?.trim() || "";
+  // 兩者都沒有時送 "unknown"：所有使用者共用一份額度，但仍限流。
+  // 一定要附這個 header：後端把「有 Service Token、沒附 X-Proxy-Client-IP」視為前端伺服器自己
+  // 產生頁面（SSR／ISR），不計入限流；漏附的話瀏覽器請求就不會被限流。
+  const clientIp = request.ip || request.headers.get("x-real-ip")?.trim() || "unknown";
 
   try {
     const url = `${BACKEND_URL}/${path}${searchParams ? `?${searchParams}` : ""}`;
@@ -39,7 +41,7 @@ export async function GET(request, { params }) {
     const res = await fetch(url, {
       headers: {
         "X-Service-Token": SERVICE_TOKEN, // 🔥 關鍵：在這裡偷加密碼
-        ...(clientIp ? { "X-Proxy-Client-IP": clientIp } : {}),
+        "X-Proxy-Client-IP": clientIp,
       },
       cache: 'no-store', // 代理本身不快取，依賴後端 Redis
       signal: AbortSignal.timeout(15000), // 後端卡住時不讓請求無限掛著
