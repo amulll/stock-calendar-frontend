@@ -7,18 +7,19 @@ import { POPULAR_ETFS, SCREEN_RESULTS } from "./reviewData.mjs";
 const PAGE_PATH = "/knowledge/2026-dividend-investing-review";
 const PAGE_URL = `https://ugoodly.com${PAGE_PATH}`;
 const PUBLISHED_AT = "2026-12-04";
+const MODIFIED_AT = "2026-12-14";
 const DATA_CUTOFF = "2026/11/30";
-const HEADLINE = "2026 存股回顧與 2027 觀察：從 2,675 次除權息看殖利率、填息與配息穩定度";
+const HEADLINE = "2026 存股回顧與 2027 觀察：從 2,676 次除權息看殖利率、填息與配息穩定度";
 const DESCRIPTION =
-  "整理 2026 年 1 到 11 月台股 2,675 次除權息：個股殖利率中位數 3.12%、30 天內填息 67.3%，787 檔個股 11 年每年配息。比較高股息 ETF 配息、月月配組合，並公開 2027 存股觀察的篩選條件與結果。";
+  "整理 2026 年 1 到 11 月台股 2,676 次除權息：個股殖利率中位數 3.12%、30 天內填息 67.3%，787 檔個股 11 年每年配息。比較高股息 ETF 配息、月月配組合，並公開 2027 存股觀察的篩選條件與結果。";
 
-// 統計（uGoodly 資料庫，除息日 2026/1/1 ~ 11/30，另註明者除外；2026-12-03 計算）
+// 統計（uGoodly 資料庫，除息日 2026/1/1 ~ 11/30，另註明者除外；2026-12-03 計算，2026-12-14 更新）
 const EVENT_COUNTS = [
-  { label: "個股", values: [1513, 1564, 1567] },
-  { label: "股票型 ETF", values: [200, 314, 416] },
+  { label: "個股", values: [1564, 1619, 1568] },
+  { label: "股票型 ETF", values: [201, 314, 416] },
   { label: "債券 ETF", values: [354, 524, 650] },
 ];
-const STOCK_MONTHS = [10, 1, 100, 82, 25, 359, 596, 255, 104, 26, 9];
+const STOCK_MONTHS = [10, 1, 100, 82, 25, 359, 596, 256, 104, 26, 9];
 const ETF_MONTHS = [104, 80, 92, 91, 86, 88, 123, 89, 96, 110, 107];
 
 const YIELD_BY_YEAR = [
@@ -84,11 +85,11 @@ const CONSECUTIVE_YEARS = [
 ];
 
 const ETF_FREQUENCY = [
-  { label: "季配", equity: 36, bond: 68 },
+  { label: "季配", equity: 35, bond: 68 },
   { label: "月配", equity: 11, bond: 24 },
-  { label: "半年配", equity: 23, bond: 3 },
-  { label: "年配", equity: 17, bond: 3 },
-  { label: "紀錄未滿一年", equity: 28, bond: 12 },
+  { label: "半年配", equity: 22, bond: 3 },
+  { label: "年配", equity: 19, bond: 1 },
+  { label: "紀錄未滿一年", equity: 28, bond: 14 },
 ];
 
 const SCREEN_FUNNEL = [
@@ -135,7 +136,7 @@ const articleJsonLd = {
   description: DESCRIPTION,
   mainEntityOfPage: PAGE_URL,
   datePublished: PUBLISHED_AT,
-  dateModified: PUBLISHED_AT,
+  dateModified: MODIFIED_AT,
   author: { "@type": "Organization", name: "uGoodly", url: "https://ugoodly.com" },
   publisher: { "@type": "Organization", name: "uGoodly", url: "https://ugoodly.com" },
 };
@@ -243,12 +244,12 @@ export default function DividendInvesting2026Review() {
           </div>
           <h1 className="text-3xl font-black leading-tight tracking-tight text-slate-950 md:text-4xl">{HEADLINE}</h1>
           <p className="mt-4 text-base leading-7 text-slate-700">
-            2026 年 1 到 11 月，台股共有 <strong>2,675 次除權息</strong>，比 2025 年同期多 11%，增加的幾乎都是 ETF。
+            2026 年 1 到 11 月，台股共有 <strong>2,676 次除權息</strong>，比 2025 年同期多 9%，增加的都來自 ETF，個股略減。
             個股的<strong>殖利率中位數 3.12%</strong>，1 到 9 月除息的個股有 <strong>67.3% 在 30 天內填息</strong>，是 2022 年以來同期最高。
             這篇用 uGoodly 資料庫的除權息紀錄，從殖利率、填息、配息穩定度與 ETF 四個角度回顧 2026 年，最後公開一組 2027 年的觀察條件。
           </p>
           <p className="mt-3 text-xs text-slate-500">
-            發布：{PUBLISHED_AT}・資料截至 {DATA_CUTOFF}・uGoodly 編輯整理
+            發布：{PUBLISHED_AT}・更新：{MODIFIED_AT}・資料截至 {DATA_CUTOFF}・uGoodly 編輯整理
           </p>
         </header>
 
@@ -270,7 +271,7 @@ export default function DividendInvesting2026Review() {
             <H2>2026 重點整理</H2>
             <ol className="mt-3 list-decimal space-y-2 pl-5">
               <li>
-                <strong>除權息次數增加，來自 ETF：</strong>1 到 11 月 2,675 次，2025 年同期 2,403 次。股票型 ETF 從 314 次增加到 416 次、債券 ETF 從 524 次增加到 650 次，個股持平（1,564 → 1,567 次）。
+                <strong>除權息次數增加，來自 ETF：</strong>1 到 11 月 2,676 次，2025 年同期 2,458 次。股票型 ETF 從 314 次增加到 416 次、債券 ETF 從 524 次增加到 650 次，個股減少約 3%（1,619 → 1,568 次）。
               </li>
               <li>
                 <strong>個股殖利率中位數 3.12%：</strong>比 2025 年的 3.79% 低；殖利率 5% 以上的個股占 23.4%。
@@ -320,7 +321,7 @@ export default function DividendInvesting2026Review() {
               </table>
             </div>
             <Note>
-              單位：次。2026 年另有 42 次特別股、存託憑證等其他標的的除權息未列入表中。12 月已公告、尚未除息的還有 122 次，不計入本文統計。
+              單位：次。2026 年另有 42 次特別股、存託憑證等其他標的的除權息未列入表中。12 月已公告、尚未除息的還有 131 次，不計入本文統計。
             </Note>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -335,13 +336,13 @@ export default function DividendInvesting2026Review() {
             </div>
             <ul className="mt-5 list-disc space-y-2 pl-5">
               <li>
-                個股除權息集中在夏天：6 到 8 月共 1,210 次，占全年 77%；光是 7 月就有 596 次（38%）。單日最多是 7 月 9 日，有 60 檔個股同一天除權息。
+                個股除權息集中在夏天：6 到 8 月共 1,211 次，占全年 77%；光是 7 月就有 596 次（38%）。單日最多是 7 月 9 日，有 60 檔個股同一天除權息。
               </li>
               <li>ETF 每個月都有 80 到 123 次除息，分布平均，這也是「月月配」組合能成立的原因。</li>
               <li>
                 一年配兩次以上的個股變多：2026 年有 58 檔個股配了 2 次以上現金股利，2021 年是 36 檔；不過 96% 的個股仍然一年配一次。
               </li>
-              <li>配股（股票股利）不多：2026 年個股的除權息中，有 136 次含股票股利。</li>
+              <li>配股（股票股利）不多：2026 年個股的除權息中，有 137 次含股票股利。</li>
             </ul>
             <p className="mt-3">
               想看每個月有哪些股票除息，可以到 <Link href="/ex-dividend/2026-07" className={linkClass}>2026 年 7 月除權息一覽</Link>，
@@ -394,7 +395,7 @@ export default function DividendInvesting2026Review() {
                 2026 年殖利率 5% 以上的有 341 檔（23.4%），7% 以上 75 檔，10% 以上 12 檔。
               </li>
               <li>
-                股利本身增減各半：2025、2026 年都有配息的 1,409 檔個股中，2026 年現金股利比 2025 年多的有 604 檔（43%）、少的 639 檔（45%）、持平 166 檔（12%）。
+                股利本身增減各半：2025、2026 年都有配息的 1,409 檔個股中，2026 年現金股利比 2025 年多的有 607 檔（43%）、少的 636 檔（45%）、持平 166 檔（12%）。
               </li>
               <li>殖利率同時受股利和股價影響：同樣的股利，除息前股價越高，殖利率就越低，所以殖利率下降不一定代表股利變少。</li>
             </ul>
@@ -460,7 +461,7 @@ export default function DividendInvesting2026Review() {
               <li>2026 年 7 天、30 天、60 天內的填息比例，都是 2022 年以來同期最高。</li>
               <li>已填息的個股，填息天數中位數是 2 天（2025 年同期是 6 天）。</li>
               <li>
-                ETF：股票型 ETF 30 天內填息 83.2%（2025 年 78.2%）；債券 ETF 是 63.5%（2025 年 82.1%），比去年低。
+                ETF：股票型 ETF 30 天內填息 82.6%（2025 年 78.2%）；債券 ETF 是 63.5%（2025 年 82.1%），比去年低。
               </li>
             </ul>
 
@@ -550,7 +551,7 @@ export default function DividendInvesting2026Review() {
 
             <h3 className="mt-6 text-lg font-black text-slate-900">股票型 ETF 的配息從哪裡來</h3>
             <p className="mt-2">
-              ETF 公告收益分配時，會揭露這次配息來自哪些收益。2026 年 1 到 11 月有揭露組成的 385 次股票型 ETF 配息，平均 <strong>65.7% 來自資本利得</strong>、33.8% 來自股利，
+              ETF 公告收益分配時，會揭露這次配息來自哪些收益。2026 年 1 到 11 月有揭露組成的 394 次股票型 ETF 配息，平均 <strong>65.5% 來自資本利得</strong>、34.0% 來自股利，
               另有極少數含收益平準金。
             </p>
             <p className="mt-3">
@@ -706,6 +707,7 @@ export default function DividendInvesting2026Review() {
               <li>填息：盤中最高價達到除息前一日收盤價，除息當天算第 1 天，以日曆天計算；超過一年未回到該價格視為未填息。</li>
               <li>資料庫的紀錄從 2016 年開始，以目前掛牌的標的為主，已下市的公司可能未收錄，長期統計會偏向存續下來的公司。</li>
               <li>統計時排除了少數日期明顯異常或重複的紀錄。</li>
+              <li>12/14 更新：補入只配股的除權事件、ETF 除息日改依官方資料，相關次數與比率已重新計算。</li>
               <li>
                 本文不涵蓋每股盈餘、配發率、含息總報酬與財務體質；完整的計算方式見
                 <Link href="/methodology" className={`ml-1 ${linkClass}`}>資料來源與計算方法</Link>。

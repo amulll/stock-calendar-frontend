@@ -1,5 +1,19 @@
 ﻿# Technical Development Log
 
+## 2026-12-14 — 2026 Review Article: Recomputed Figures
+
+- Status: done
+- Priority: medium
+- Area: Content, SEO
+- Files:
+
+  - app/knowledge/2026-dividend-investing-review/page.js
+  - app/knowledge/2026-dividend-investing-review/reviewData.mjs
+  - lib/sitemapDates.mjs
+- Why: Backend data changed after publication: 376 stock-only (配股不配息) events were added, stock-dividend amounts were corrected from ratio to NT$, and ETF ex-dates now follow official data (e.g. 00878 2026-02-26 instead of 02-20). The article's statistics were recomputed with the same 11/30 cutoff.
+- Impact: Updated figures: total events 2,676 (2025 same window 2,458, +9%; stocks 1,619 → 1,568, so the "個股持平" claim became "個股減少約 3%"), stock monthly August 256, December scheduled 131, stock-dividend events 137, cash-dividend up/down 607/636, equity ETF 30-day fill 82.6%, ETF income composition 394 events (65.5% capital gains / 34.0% dividends), ETF frequency table, and 00878 yield sum 10.84%. Yields, stock fill rates, stability and the 112-stock screen are unchanged. Added `MODIFIED_AT` (used for `dateModified` and shown as 「更新」 in the byline), a 12/14 update note in the method section, and bumped the sitemap `lastmod`.
+- Validation: `bun test tests/` 68 passed; `bun build --no-bundle` syntax check on the page. `next build` not run locally (no node_modules); the VPS build covers it.
+
 ## 2026-12-14 — Proxy Always Sends X-Proxy-Client-IP
 
 - Status: done
