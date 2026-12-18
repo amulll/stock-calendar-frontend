@@ -26,7 +26,7 @@ export default function MethodologyPage() {
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-black text-slate-900">殖利率與股份基準</h2>
-            <p className="mt-2 leading-7 text-slate-600">事件參考殖利率以該次現金股利配對該次已記錄的參考價，不以今天股價回推歷史事件。股利計算機與 Portfolio 則使用現行股數基準；發生股票分割、併股或面額變更後，會保留原始事件金額並另行換算現行每股等值。</p>
+            <p className="mt-2 leading-7 text-slate-600">事件參考殖利率以該次原公告現金股利，除以證交所、櫃買中心公布的除權息前收盤價（未經拆股回溯調整），不以今天股價回推歷史事件；尚未核對到官方價格的事件標示「待核對」，不計算殖利率。股利計算機、Portfolio 與年度股利加總則使用現行股數基準；發生股票分割、併股或面額變更後，會保留原始事件金額並另行換算現行每股等值。</p>
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-black text-slate-900">填息與索引資格</h2>

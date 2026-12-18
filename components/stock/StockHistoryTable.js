@@ -1,6 +1,11 @@
 import { Calendar } from "lucide-react";
 import { getFillPresentation } from "../../lib/fillStatus.mjs";
 import { exDateMonthHref } from "../../lib/seoLinks.mjs";
+import {
+  getEventYield,
+  isReferencePriceUnverified,
+  sumCashByShareBasis,
+} from "../../lib/yieldMetrics.mjs";
 import EstimateTag from "../EstimateTag";
 
 // 強制顯示 3 位小數
@@ -23,6 +28,7 @@ function getTaipeiToday() {
 
 // 歷史發放紀錄表：同年度多筆會用 rowSpan 合併「年度 / 年股利」欄位。
 // 單次殖利率不可直接相加為年度殖利率，因此逐事件顯示。
+// 每筆股利、單次殖利率與除息前股價維持除息當時的原公告值；「股利(年)」按現行股數換算後加總。
 export default function StockHistoryTable({ history }) {
   const today = getTaipeiToday();
   const now = new Date();
@@ -60,19 +66,22 @@ export default function StockHistoryTable({ history }) {
                 const isFirstOfGroup = currentYear !== prevYear;
 
                 let rowSpanCount = 1;
-                let totalCash = 0;
+                let yearCash = null;
 
                 if (isFirstOfGroup) {
-                  totalCash += Number(item.cash_dividend || 0);
+                  const group = [item];
                   for (let i = index + 1; i < history.length; i++) {
                     if (getYear(history[i]) === currentYear) {
                       rowSpanCount++;
-                      totalCash += Number(history[i].cash_dividend || 0);
+                      group.push(history[i]);
                     } else {
                       break;
                     }
                   }
+                  yearCash = sumCashByShareBasis(group);
                 }
+                const eventYield = getEventYield(item);
+                const priceUnverified = isReferencePriceUnverified(item);
 
                 const formatSmartDate = (dateStr) => {
                   if (!dateStr) return null;
@@ -141,19 +150,31 @@ export default function StockHistoryTable({ history }) {
                         rowSpan={rowSpanCount}
                         className="px-2 py-2 font-mono font-bold text-slate-900 whitespace-nowrap text-center align-middle bg-slate-50 border-l border-slate-200"
                       >
-                        {formatDividend(totalCash)}
+                        {formatDividend(yearCash.total)}
                         {rowSpanCount > 1 && (
                           <span className="text-[10px] text-slate-400 block font-normal">
                             (合計)
                           </span>
                         )}
+                        {yearCash.converted && (
+                          <span className="text-[10px] text-slate-500 block font-normal">
+                            按現行股數換算
+                          </span>
+                        )}
+                        {yearCash.basis === "announced" && item.reference_price_status !== undefined && (
+                          <span className="text-[10px] text-slate-400 block font-normal">
+                            原公告值
+                          </span>
+                        )}
                       </td>
                     )}
                     <td className="px-2 py-2 text-center font-medium whitespace-nowrap">
-                      {Number(item.yield_rate) > 0 ? (
+                      {eventYield !== null ? (
                         <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-700">
-                          {formatDividend(item.yield_rate)}%
+                          {eventYield.toFixed(2)}%
                         </span>
+                      ) : priceUnverified && Number(item.cash_dividend) > 0 ? (
+                        <span className="text-xs text-amber-700">待核對</span>
                       ) : (
                         "-"
                       )}
@@ -164,7 +185,13 @@ export default function StockHistoryTable({ history }) {
                       </span>
                     </td>
                     <td className="px-2 py-2 text-slate-600 whitespace-nowrap">
-                      {item.stock_price > 0 ? `$${item.stock_price}` : "-"}
+                      {priceUnverified ? (
+                        <span className="text-xs text-amber-700">待核對</span>
+                      ) : item.stock_price > 0 ? (
+                        `$${item.stock_price}`
+                      ) : (
+                        "-"
+                      )}
                     </td>
                   </tr>
                 );
@@ -173,6 +200,10 @@ export default function StockHistoryTable({ history }) {
           </tbody>
         </table>
       </div>
+      <p className="border-t border-slate-100 px-4 py-2 text-[11px] leading-5 text-slate-500">
+        每筆股利、單次殖利率與除息前股價為除息當時的原公告值；股利(年)若遇股份分割，按現行股數換算後加總。
+        除息前股價取證交所、櫃買中心公布的除權息前收盤價，尚未核對到官方資料的標示「待核對」。
+      </p>
     </section>
   );
 }

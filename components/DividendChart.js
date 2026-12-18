@@ -11,34 +11,36 @@ import {
   ResponsiveContainer,
   Cell
 } from "recharts";
+import { sumCashByShareBasis } from "../lib/yieldMetrics.mjs";
 
 export default function DividendChart({ history }) {
   // 1. 狀態管理：控制目前是「年度」還是「明細」模式
   const [viewMode, setViewMode] = useState("annual"); // 'annual' | 'detail'
 
   // 2. 資料處理：年度模式 (由舊到新，合併同一年份)
+  // 同一年內若有股份分割，先把每筆換成現行股數再加總，避免分割前後的每股金額直接相加。
   const annualData = useMemo(() => {
     if (!history || history.length === 0) return [];
-    
+
     const yearMap = new Map();
     history.forEach((item) => {
       if (item.pay_date && Number(item.cash_dividend) > 0) {
         const year = item.pay_date.split("-")[0];
-        const amount = Number(item.cash_dividend);
-        if (yearMap.has(year)) {
-          yearMap.set(year, yearMap.get(year) + amount);
-        } else {
-          yearMap.set(year, amount);
-        }
+        if (!yearMap.has(year)) yearMap.set(year, []);
+        yearMap.get(year).push(item);
       }
     });
 
     return Array.from(yearMap.entries())
-      .map(([date, total]) => ({
-        date, // 這裡的 date 是 "2024"
-        total: Number(total.toFixed(2)),
-        label: `${date}年`
-      }))
+      .map(([date, items]) => {
+        const { total, basis } = sumCashByShareBasis(items);
+        return {
+          date, // 這裡的 date 是 "2024"
+          total: Number(total.toFixed(3)),
+          basis,
+          label: `${date}年`
+        };
+      })
       .sort((a, b) => Number(a.date) - Number(b.date));
   }, [history]);
 
@@ -145,9 +147,9 @@ export default function DividendChart({ history }) {
       </div>
       
       <p className="text-center text-xs text-slate-400 mt-4">
-        {viewMode === "annual" 
-            ? "* 年度模式顯示該年度累計發放總和 (含所有季配/月配)" 
-            : "* 明細模式顯示每一次獨立的現金股利發放金額"}
+        {viewMode === "annual"
+            ? "* 年度模式顯示該年度累計發放總和 (含所有季配/月配)，遇股份分割按現行股數換算；換算資料不足的年度為原公告值"
+            : "* 明細模式顯示每一次獨立的現金股利發放金額 (除息當時的原公告值)"}
       </p>
     </div>
   );

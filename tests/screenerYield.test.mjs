@@ -30,3 +30,9 @@ test("validated values are visible and rankable", () => {
   assert.equal(isYieldDisplayable(valid), true);
   assert.equal(yieldQualityRank(valid), 0);
 });
+
+test("missing official reference price is not ranked as 0%", () => {
+  const row = { annual_yield: null, annual_yield_status: "incomplete_reference_price", annual_cash: 2 };
+  assert.equal(isYieldRankable(row), false);
+  assert.equal(isYieldDisplayable(row), false);
+});

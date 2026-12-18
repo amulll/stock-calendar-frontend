@@ -1,5 +1,20 @@
 ﻿# Technical Development Log
 
+## 2026-12-18 — Event Yield Uses Verified Prices; Annual Sums in Current Shares
+
+- Status: implemented locally, not deployed (depends on the backend change above)
+- Priority: high
+- Area: Data correctness, Dividend Display
+- Files:
+
+  - lib/yieldMetrics.mjs, tests/yieldMetrics.test.mjs
+  - components/stock/StockHistoryTable.js, components/DividendChart.js
+  - components/ranking/RankingPage.js, app/methodology/page.js
+  - scripts/annual-review/annual_review.py
+- Why: Historical yields divided announced dividends by split-adjusted prices, and annual sums mixed pre- and post-split per-share amounts. The backend now marks each reference price and exposes current-share amounts on every payload.
+- Impact: `getEventYield` returns null when `reference_price_status` is `review_required` or `missing`; behaviour is unchanged when the field is absent (older payloads). History table: single-event yield uses `getEventYield` (was backend `yield_rate`), unverified rows show 「待核對」 for yield and price, 「股利(年)」 sums `adjusted_cash_dividend` and shows 「按現行股數換算」 (or 「原公告值」 when a conversion is unavailable; not shown for older payloads without the new fields), plus a footnote. Annual chart uses the same sum; detail mode keeps announced values. Calendar/agenda holding amounts are unchanged (cash × the user's share count; whether past pre-split events should use current shares is left for a separate decision). Ranking and methodology copy state the official price source and the current-share sum. Annual review script treats unverified prices as missing and sums stability years in current shares.
+- Validation: `bun test tests/` 73 passed (5 new); `bun build --no-bundle` syntax check on changed components. `next build` not run locally (no node_modules).
+
 ## 2026-12-14 — Annual Review Statistics Script
 
 - Status: done

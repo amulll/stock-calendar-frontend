@@ -100,7 +100,20 @@ def load_rows(data_dir):
     print(f"資料 {len(rows) + len(removed)} 筆，排除 {len(removed)} 筆", file=sys.stderr)
     for r in removed:
         print("  排除", r["id"], r["stock_code"], r["ex_date"][:10], (r["pay_date"] or "")[:10], file=sys.stderr)
+    # 參考價尚未核對到官方除權息前收盤價（可能是拆股回溯價）時，當作缺參考價，不計算殖利率。
+    unverified = 0
+    for r in rows:
+        if r.get("reference_price_status") == "review_required":
+            r["stock_price"] = None
+            unverified += 1
+    print(f"參考價待核對 {unverified} 筆（不計殖利率）", file=sys.stderr)
     return rows
+
+
+def cash_current_shares(r):
+    """年度加總用：按現行股數換算的每股現金股利；API 沒有換算值時用原公告值。"""
+    adjusted = r.get("adjusted_cash_dividend")
+    return float(adjusted if adjusted is not None else (r.get("cash_dividend") or 0))
 
 
 # ---------- fetch ----------
@@ -282,7 +295,8 @@ def stock_cash_by_year(rows, year):
     for r in rows:
         y = int(r["ex_date"][:4])
         if kind(r["stock_code"]) == "stock" and float(r.get("cash_dividend") or 0) > 0 and year - 10 <= y <= year:
-            yrs[r["stock_code"]][y] += float(r["cash_dividend"])
+            # 跨年比較（增減、逐年不減）要同一股數基準，遇股份分割先換成現行股數
+            yrs[r["stock_code"]][y] += cash_current_shares(r)
     return yrs
 
 
@@ -350,7 +364,7 @@ def popular_etfs(rows, screener, year, cut):
         fills = [r["days_to_fill"] for r in done if r["days_to_fill"] is not None and r["days_to_fill"] >= 1]
         out.append(dict(
             code=code, name=ev[0]["stock_name"], freq=screener.get(code, {}).get("frequency"), events=len(ev),
-            annCash=round(sum(r["cash_dividend"] for r in announced), 3),
+            annCash=round(sum(cash_current_shares(r) for r in announced), 3),  # 按現行每單位
             first=announced[0]["cash_dividend"], last=announced[-1]["cash_dividend"], lastEx=announced[-1]["ex_date"][:10],
             pending=len(ev) - len(announced), yieldSum=round(yield_sum, 2),
             filled=len(fills), done=len(done), medFill=sorted(fills)[len(fills) // 2] if fills else None,
